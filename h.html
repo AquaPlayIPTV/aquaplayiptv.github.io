@@ -180,6 +180,14 @@
       (x.fmt ? '; account allows ' + x.fmt : '') + (x.ts ? '; switched to MPEG-TS after buffering' : '') +
       (x.tsAsk ? '; asked about MPEG-TS: ' + ({ yes: 'switched', no: 'kept HLS', asked: 'no answer' }[x.tsAsk] || x.tsAsk) : '')]);
     if (x.exp || x.cons) more.push(['Account', (x.exp ? 'expires ' + x.exp : 'no expiry given') + (x.cons ? ', ' + x.cons + ' connection(s) allowed' : '')]);
+    /* From 25 Nov 2026: winding back an Xtream login (channels.js replayNote):
+       the server's clock, the format kept, the last replay. */
+    if (Array.isArray(x.rw)) {
+      var fm = function (e) { return { ts: 'MPEG-TS', m3u8: 'HLS' }[e] || e || '?'; }, rw = x.rw;
+      more.push(['Rewind', (rw[0] == null ? 'server clock not given' : 'server clock UTC' + (rw[0] >= 0 ? '+' : '-') + Math.abs(rw[0]) / 60) +
+        (rw[1] ? '; asked as ' + fm(rw[1]) + ' (it played where Stream format\'s did not)' : '') +
+        (rw[2] ? '; last: ' + fm(rw[2]) + ' asked, ' + (rw[3] ? fm(rw[3]) + ' played' : 'nothing played') + (rw[4] ? ' (' + fm(rw[2]) + ': ' + rw[4] + ')' : '') : '')]);
+    }
     if (x.vod) more.push(['Films and series', x.vod[0] + ' films, ' + x.vod[1] + ' series']);
     if (x.mbit) more.push(['Line speed', x.mbit + ' Mbit/s (last measured)']);
     if (x.upd) more.push(['Updates', x.upd]);
