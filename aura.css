@@ -479,10 +479,8 @@ main { overflow-x: clip; } /* the free glows end at the screen edge, never widen
 .badge.code, .badge.code:hover { background: #000; border-color: #a6a6a6; cursor: default; }
 .hero .badge.code, .hero .badge.code:hover { background: rgba(0,0,0,.55); border-color: rgba(255,255,255,.42); }
 .badge.code:active { transform: none; }
-/* Four badges in one row where there is room for them (the copy column is narrower than their row). */
-@media (min-width: 1000px) { .hero .badges { width: 960px; } }
 /* Between phone and desktop: two and two, not three and one. */
-@media (min-width: 768px) and (max-width: 999px) { .hero .badges, .get .badges { max-width: 480px; margin-inline: auto; } }
+@media (min-width: 768px) and (max-width: 999px) { .get .badges { max-width: 480px; margin-inline: auto; } }
 /* The questions get the same thin line above them as every other section. */
 .faq-sec { border-top: 1px solid var(--rule); }
 details p code { font: 600 .95em ui-monospace, "Cascadia Mono", Consolas, monospace; color: var(--ink); }
@@ -530,3 +528,35 @@ a.inline:hover { text-decoration-color: currentColor; }
 .langgrid b { display: block; font-size: 18px; font-weight: 600; line-height: 1.3; color: #fff; }
 .langgrid b[dir="rtl"] { text-align: left; }
 .langgrid small { display: block; margin-top: 2px; font-size: 12px; color: var(--ink3); }
+
+/* ===== Round 3: the landing page. Copy and buttons on the left, the real screens on the right (a film page behind, the
+   channel list in front, the real page you open on your phone in front of both). ===== */
+.badge { border-radius: 999px; }
+.hero.split { display: grid; grid-template-columns: minmax(0, 490px) minmax(0, 1fr); gap: 56px; align-items: center; text-align: left; padding-block: 56px 88px; }
+.hero.split .copy { max-width: none; margin: 0; align-items: flex-start; }
+.hero.split h1 { font-size: clamp(42px, 4.6vw, 66px); line-height: 1; margin-bottom: 22px; }
+.hero.split .lead { font-size: 17px; max-width: 500px; margin-bottom: 30px; }
+.hero.split .badges { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: 100%; max-width: 500px; margin-top: 0; }
+.hero.split .badge { min-width: 0; padding: 12px 18px 12px 16px; }
+.hero.split .hero-note { margin-top: 18px; max-width: 500px; line-height: 1.55; }
+.hero-facts { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; padding: 0; }
+.hero-facts li { font-size: 14px; color: var(--ink2); padding: 7px 14px; border: 1px solid var(--line2); border-radius: 999px; background: rgba(255,255,255,.03); }
+.hero-facts li.link { padding: 0; }
+.hero-facts a { display: block; padding: 7px 14px; border-radius: 999px; color: #9dd4f5; text-decoration: none; }
+.hero-facts a:hover { background: rgba(157,212,245,.1); }
+.stage { position: relative; aspect-ratio: 1 / .74; min-width: 0; }
+.stage .halo { position: absolute; inset: 8% -6% -4% 2%; border-radius: 50%; filter: blur(90px); background: linear-gradient(135deg, rgba(var(--blue), .26), rgba(var(--sky), .18), rgba(var(--teal), .16)); pointer-events: none; }
+.dev { position: absolute; margin: 0; overflow: hidden; background: #000; border: 1px solid rgba(255,255,255,.16);
+  box-shadow: 0 30px 70px rgba(0,0,0,.6), 0 0 0 4px rgba(8,11,17,.92), 0 0 0 5px rgba(255,255,255,.08); }
+.dev img { display: block; width: 100%; height: auto; }
+.dev.back { top: 0; right: 0; width: 62%; border-radius: 14px; z-index: 1; }
+.dev.front { left: 0; bottom: 0; width: 80%; border-radius: 14px; z-index: 2; }
+.dev.phone { right: 1%; bottom: 0; width: 29%; z-index: 3; padding: 5px; border-radius: 9% / 4.2%; background: #05070b; border-color: rgba(255,255,255,.24); }
+.dev.phone img { border-radius: 8% / 3.6%; }
+@media (max-width: 1100px) {
+  .hero.split { grid-template-columns: 1fr; gap: 48px; }
+  .hero.split .copy, .hero.split .lead, .hero.split .badges, .hero.split .hero-note { max-width: 560px; }
+  .stage { width: 100%; max-width: 760px; margin-inline: auto; }
+}
+@media (max-width: 767px) { .hero.split { padding-block: 40px 64px; } .hero.split .badge { width: auto; justify-content: flex-start; } }
+@media (max-width: 560px) { .hero.split .badges { grid-template-columns: 1fr; } .dev.phone { width: 31%; padding: 4px; } .dev { box-shadow: 0 20px 44px rgba(0,0,0,.6), 0 0 0 3px rgba(8,11,17,.92), 0 0 0 4px rgba(255,255,255,.08); } }
