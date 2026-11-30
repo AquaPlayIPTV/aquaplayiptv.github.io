@@ -474,6 +474,14 @@ main { overflow-x: clip; } /* the free glows end at the screen edge, never widen
 .card .facts { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; letter-spacing: .02em; color: var(--ink3); }
 .where strong { font-weight: 700; color: #fff; }
 @media (max-width: 767px) { .hero .badge { width: 100%; } }
+/* The Downloader code looks like the store badges but is not a link: no hover, no press. */
+.badge.code, .badge.code:hover { background: #000; border-color: #a6a6a6; cursor: default; }
+.hero .badge.code, .hero .badge.code:hover { background: rgba(0,0,0,.55); border-color: rgba(255,255,255,.42); }
+.badge.code:active { transform: none; }
+/* Four badges in one row where there is room for them (the copy column is narrower than their row). */
+@media (min-width: 1000px) { .hero .badges { width: 960px; } }
+/* The questions get the same thin line above them as every other section. */
+.faq-sec { border-top: 1px solid rgba(255,255,255,.03); }
 details p code { font: 600 .95em ui-monospace, "Cascadia Mono", Consolas, monospace; color: var(--ink); }
 details p b { color: var(--ink); font-weight: 600; }
 /* The entrance runs once and then lets go (backwards, not both): an element left holding a finished animation
