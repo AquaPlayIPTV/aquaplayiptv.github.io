@@ -82,7 +82,7 @@ h3 { font-size: 20px; letter-spacing: -.02em; line-height: 1.25; }
 }
 
 /* the strip: what AquaPlay plays and where */
-.strip { border-block: 1px solid rgba(255,255,255,.03); background: rgba(10,14,21,.5); padding: 40px 0; }
+.strip { border-block: 1px solid var(--rule); background: rgba(10,14,21,.5); padding: 40px 0; }
 .strip p { font-size: 12px; text-align: center; letter-spacing: .14em; text-transform: uppercase; font-weight: 500; color: var(--ink3); margin-bottom: 28px; }
 .strip ul { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 20px 64px; opacity: .55; transition: opacity .5s; }
 .strip ul:hover { opacity: .85; }
@@ -112,7 +112,7 @@ h3 { font-size: 20px; letter-spacing: -.02em; line-height: 1.25; }
 .more:hover svg { transform: translateX(3px); }
 
 /* three steps */
-.steps-sec { border-top: 1px solid rgba(255,255,255,.03); background: rgba(10,14,21,.4); }
+.steps-sec { border-block: 1px solid var(--rule); background: rgba(10,14,21,.4); }
 .steps-sec::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(255,255,255,.02), transparent 80%); pointer-events: none; }
 .steps { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; position: relative; }
 .steps::before { content: ""; position: absolute; top: 24px; left: 64px; right: 64px; height: 1px; background: linear-gradient(to right, transparent, rgba(255,255,255,.2), transparent); }
@@ -126,7 +126,7 @@ h3 { font-size: 20px; letter-spacing: -.02em; line-height: 1.25; }
 .steps p { font-size: 15px; line-height: 1.6; max-width: 34ch; margin: 0 auto; }
 
 /* get AquaPlay: a pure black band, two black store-style buttons (Apple-like: black, thin grey rim, small line over a big one) */
-.get { background: #000; border-block: 1px solid rgba(255,255,255,.06); text-align: center; }
+.get { background: #000; border-block: 1px solid var(--rule); text-align: center; }
 .get .wrap { padding-block: 96px; }
 .get h2 { font-size: clamp(40px, 6vw, 72px); font-weight: 700; letter-spacing: -.05em; line-height: 1; margin-bottom: 20px; }
 .get .lead { font-size: 18px; margin-bottom: 48px; }
@@ -149,7 +149,7 @@ h3 { font-size: 20px; letter-spacing: -.02em; line-height: 1.25; }
 .community small { display: block; font-size: 13px; color: var(--ink3); margin-top: 2px; }
 
 /* two statements */
-.says { border-block: 1px solid rgba(255,255,255,.03); background: rgba(10,14,21,.4); overflow: hidden; }
+.says { border-block: 1px solid var(--rule); background: rgba(10,14,21,.4); overflow: hidden; }
 .says .orb2 { position: absolute; top: 50%; left: 50%; width: 800px; height: 400px; transform: translate(-50%,-50%); border-radius: 50%; filter: blur(100px); pointer-events: none;
   background: linear-gradient(to right, rgba(var(--blue),.06), rgba(var(--sky),.05), rgba(var(--teal),.06)); }
 .says h2 { text-align: center; margin-bottom: 64px; }
@@ -162,7 +162,7 @@ h3 { font-size: 20px; letter-spacing: -.02em; line-height: 1.25; }
 /* questions */
 .faq { max-width: 768px; }
 .faq .list { display: grid; gap: 16px; }
-details { border-bottom: 1px solid rgba(255,255,255,.05); padding-bottom: 16px; }
+details { border-bottom: 1px solid var(--rule); padding-bottom: 16px; }
 summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 0; cursor: pointer;
   color: #e4e4e7; font-weight: 500; font-size: 16px; letter-spacing: -.01em; transition: color .2s; }
 summary::-webkit-details-marker { display: none; }
@@ -175,7 +175,7 @@ details p { margin-top: 8px; padding: 0 32px 16px 0; font-size: 15px; line-heigh
 .langs li { font-size: 13px; color: #d4d4d8; padding: 6px 12px; border-radius: 99px; border: 1px solid var(--line2); background: rgba(255,255,255,.02); }
 
 /* the close */
-.close { border-top: 1px solid rgba(255,255,255,.03); background: var(--bg); overflow: hidden; text-align: center; }
+.close { border-top: 1px solid var(--rule); background: var(--bg); overflow: hidden; text-align: center; }
 .close::before { content: ""; position: absolute; bottom: 0; left: 50%; width: 800px; height: 500px; transform: translate(-50%, 50%); pointer-events: none;
   background: radial-gradient(ellipse at center, rgba(var(--sky),.12), transparent 70%); }
 .close .wrap { position: relative; padding-block: 160px; }
@@ -186,14 +186,14 @@ details p { margin-top: 8px; padding: 0 32px 16px 0; font-size: 15px; line-heigh
 .btn-lg:active { transform: scale(.98); }
 
 /* footer */
-footer { border-top: 1px solid var(--line); background: var(--bg); padding: 48px 0 40px; font-size: 14px; position: relative; z-index: 1; }
+footer { border-top: 1px solid var(--rule); background: var(--bg); padding: 48px 0 40px; font-size: 14px; position: relative; z-index: 1; }
 .notice { max-width: 760px; margin: 0 auto 40px; text-align: center; font-size: 13px; line-height: 1.6; color: var(--ink3); }
 .frow { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
 .frow img { height: 28px; width: auto; }
 .frow nav { display: flex; flex-wrap: wrap; gap: 8px 32px; color: var(--ink3); }
 .frow nav a:hover, .legal a:hover { color: var(--ink); }
 .frow small { font-size: 12px; color: var(--ink3); }
-.legal { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; font-size: 12px; color: var(--ink3); }
+.legal { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; font-size: 12px; color: var(--ink3); }
 .legal span:last-child { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 
 /* entrance: the hero settles in once */
@@ -352,6 +352,7 @@ details a.inline, .where a { color: #9dd4f5; text-decoration: underline; text-un
    leave, more colour overall, a better top bar and the line under it) ===== */
 /* Colour: the greys and lines take the navy's cool blue, so text, rules and borders belong to one palette. */
 :root { --line: rgba(157,212,245,.08); --line2: rgba(157,212,245,.14);
+  --rule: rgba(190,225,255,.12); /* the line between sections: thin, but clearly there (was 3% white) */
   --glass-edge: rgba(190,225,255,.17); --glass-edge-hi: rgba(190,225,255,.32); }
 ::selection { background: rgba(var(--blue),.35); color: #fff; }
 
@@ -483,7 +484,7 @@ main { overflow-x: clip; } /* the free glows end at the screen edge, never widen
 /* Between phone and desktop: two and two, not three and one. */
 @media (min-width: 768px) and (max-width: 999px) { .hero .badges, .get .badges { max-width: 480px; margin-inline: auto; } }
 /* The questions get the same thin line above them as every other section. */
-.faq-sec { border-top: 1px solid rgba(255,255,255,.03); }
+.faq-sec { border-top: 1px solid var(--rule); }
 details p code { font: 600 .95em ui-monospace, "Cascadia Mono", Consolas, monospace; color: var(--ink); }
 details p b { color: var(--ink); font-weight: 600; }
 /* The entrance runs once and then lets go (backwards, not both): an element left holding a finished animation
