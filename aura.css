@@ -480,6 +480,8 @@ main { overflow-x: clip; } /* the free glows end at the screen edge, never widen
 .badge.code:active { transform: none; }
 /* Four badges in one row where there is room for them (the copy column is narrower than their row). */
 @media (min-width: 1000px) { .hero .badges { width: 960px; } }
+/* Between phone and desktop: two and two, not three and one. */
+@media (min-width: 768px) and (max-width: 999px) { .hero .badges, .get .badges { max-width: 480px; margin-inline: auto; } }
 /* The questions get the same thin line above them as every other section. */
 .faq-sec { border-top: 1px solid rgba(255,255,255,.03); }
 details p code { font: 600 .95em ui-monospace, "Cascadia Mono", Consolas, monospace; color: var(--ink); }
