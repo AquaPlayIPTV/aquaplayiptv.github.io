@@ -560,3 +560,10 @@ main { padding-top: 84px; }
 .hero.split { padding-top: 28px; }
 .page-hero { padding-top: 28px; }
 @media (max-width: 767px) { main { padding-top: 76px; } .hero.split { padding-top: 20px; } .page-hero { padding-top: 20px; } }
+
+/* Round 4: the top bar labels larger and bolder, the same on every page. */
+.bar nav { font-size: 16px; }
+.bar nav a, .bar .right a.txt { font-weight: 600; }
+.bar .right { font-size: 16px; }
+.bar .btn-sm { font-size: 15px; font-weight: 600; }
+.menu summary { font-size: 16px; font-weight: 600; }
