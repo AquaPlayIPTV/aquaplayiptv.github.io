@@ -557,3 +557,9 @@ a.inline:hover { text-decoration-color: currentColor; }
 }
 @media (max-width: 767px) { .hero.split { padding-block: 40px 64px; } .hero.split .badge { width: auto; justify-content: flex-start; } }
 @media (max-width: 560px) { .hero.split .badges { grid-template-columns: 1fr; } .dev.phone { width: 31%; padding: 4px; } .dev { box-shadow: 0 20px 44px rgba(0,0,0,.6), 0 0 0 3px rgba(8,11,17,.92), 0 0 0 4px rgba(255,255,255,.08); } }
+
+/* Round 4: less empty space between the top bar and the title, on every page. */
+main { padding-top: 84px; }
+.hero.split { padding-top: 28px; }
+.page-hero { padding-top: 28px; }
+@media (max-width: 767px) { main { padding-top: 76px; } .hero.split { padding-top: 20px; } .page-hero { padding-top: 20px; } }
