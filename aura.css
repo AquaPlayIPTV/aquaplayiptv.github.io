@@ -463,6 +463,12 @@ main { overflow-x: clip; } /* the free glows end at the screen edge, never widen
 .hero-note code { font: 600 .95em ui-monospace, "Cascadia Mono", Consolas, monospace; color: var(--ink); }
 .card .shot { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin-bottom: 24px;
   border-radius: 10px; border: 1px solid var(--line2); }
+.tri { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 24px; }
+.tri figure { margin: 0; }
+.tri .shot { margin-bottom: 10px; }
+.tri figcaption { font-size: 14px; color: var(--ink2); text-align: center; }
+/* After the base rule above: the narrow-screen block at the top of the file comes first and would lose. */
+@media (max-width: 900px) { .cards .tri { grid-template-columns: 1fr; } }
 .card.wide { grid-column: 1 / -1; }
 .card.wide p { max-width: 70ch; }
 .card .facts { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; letter-spacing: .02em; color: var(--ink3); }
