@@ -26,8 +26,12 @@
     img = dlg.querySelector('.lb-img'); cap = dlg.querySelector('figcaption');
     /* A click or tap anywhere closes it, the picture included. */
     dlg.addEventListener('click', function () { dlg.close(); });
+    /* The picture shows only once its own file has arrived, so a second picture never flashes the one before it. */
+    img.addEventListener('load', function () { img.classList.remove('lb-wait'); });
     dlg.addEventListener('close', function () {
       document.documentElement.classList.remove('lb-open');
+      img.classList.add('lb-wait');
+      img.removeAttribute('src');
       if (opener) opener.focus();
     });
   }
@@ -35,7 +39,10 @@
   function open(p) {
     if (!dlg) build();
     opener = p;
+    img.classList.add('lb-wait');
+    img.removeAttribute('src');
     img.src = big(p);
+    if (img.complete && img.naturalWidth) img.classList.remove('lb-wait');
     img.alt = p.alt || '';
     cap.textContent = p.alt || '';
     document.documentElement.classList.add('lb-open');
