@@ -508,6 +508,8 @@ dialog.lb[open] { display: flex; }
 .lb button:hover, .lb button:focus-visible { background: #fff; color: #0a0e15; outline: 0; }
 .lb-x { top: 16px; right: 16px; }
 html.lb-open { overflow: hidden; }
+/* Until the large file has arrived the picture is kept out of sight (lightbox.js), never the one shown before. */
+.lb-img.lb-wait { visibility: hidden; }
 /* Phone width: the caption sits under the picture, which leaves room for it. */
 @media (max-width: 700px) {
   .lb-img { max-height: calc(100vh - 150px); max-height: calc(100dvh - 150px); }
