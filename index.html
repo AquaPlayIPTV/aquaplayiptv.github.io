@@ -202,7 +202,7 @@ if (/^#[a-z]=/.test(location.hash)) location.replace('pair.html' + location.sear
       <div class="card col" style="--c:var(--blue)"><span class="blob" aria-hidden="true"></span>
         <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.2"/></svg></span>
         <h3>Private by design</h3>
-        <p>A playlist you send from your phone is encrypted on the phone before anything leaves it, and only your TV can read it. AquaPlay has no accounts, no analytics, no advertising and no tracking, and your playlists and what you watch stay on your TV. The details are in the <a class="inline" href="privacy.html">Privacy policy</a>.</p>
+        <p>A playlist you send from your phone is encrypted on the phone before anything leaves it, and only your TV can read it. AquaPlay has no accounts, no advertising, and no tracking in the app, and the app has no analytics. Your playlists and what you watch stay on your TV. This page counts visits with Cloudflare Web Analytics, which does not track individual visitors. The details are in the <a class="inline" href="privacy.html">Privacy policy</a>.</p>
         <p class="facts">Free · Samsung and Android TV</p>
       </div>
       <div class="card col" style="--c:var(--teal)"><span class="blob" aria-hidden="true"></span>
@@ -314,5 +314,8 @@ if (/^#[a-z]=/.test(location.hash)) location.replace('pair.html' + location.sear
 <script>/* the phone menu closes after a pick, a tap outside, or Escape */
 addEventListener("click",e=>{const m=document.querySelector(".menu[open]");if(m&&(e.target.closest(".menu-panel a")||!e.target.closest(".menu")))m.open=false});
 addEventListener("keydown",e=>{const m=document.querySelector(".menu[open]");if(m&&e.key==="Escape"){m.open=false;m.querySelector("summary").focus()}});</script>
+<script>/* Visitor counts: Cloudflare Web Analytics. Not loaded on a TV pairing link (#x=...), which the redirect at the top sends to pair.html. */
+if (!/^#[a-z]=/.test(location.hash)) { var cfs = document.createElement("script"); cfs.type = "module"; cfs.src = "https://static.cloudflareinsights.com/beacon.min.js"; cfs.setAttribute("data-cf-beacon", '{"token": "cefd1b3a9cb849579889708b9376fc0a"}'); document.body.appendChild(cfs); }
+</script>
 </body>
 </html>
