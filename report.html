@@ -9,7 +9,8 @@
      scanning its code in Settings, Advanced, Crash report. The report is in
      the address after the #, which a browser keeps to itself: this page is
      the same for everybody, reads it from there, shows it, and copies or
-     shares it when asked. Nothing is sent anywhere by the page. -->
+     shares it when asked, with a link to AquaPlay's Discord to send it on.
+     Nothing is sent anywhere by the page. -->
 <style>
   :root{
     --bg:#0a0c10; --raised:#101319; --line:#232833;
@@ -53,13 +54,13 @@
 <body>
 <main>
   <h1>AquaPlay crash report</h1>
-  <p class="sub" id="sub">What AquaPlay was doing on your TV. It has no playlist address, account or channel names in it. Copy it, share it or email it to AquaPlay's developer, with a word about what happened.</p>
+  <p class="sub" id="sub">What AquaPlay was doing on your TV. It has no playlist address, account or channel names in it. For help, copy it, join AquaPlay's Discord and paste it in the support channel with a word about what happened, or send it to @Dolev in a private message there.</p>
 
   <div id="has" class="hidden">
     <div class="actions">
       <button class="primary" id="copy" type="button">Copy</button>
       <button id="share" type="button" class="hidden">Share</button>
-      <a class="button" id="mail" href="mailto:devdolev@gmail.com">Email it</a>
+      <a class="button" id="discord" href="https://discord.gg/5A5mDrwK8w" target="_blank" rel="noopener">Report on Discord</a>
     </div>
     <p class="said" id="said" aria-live="polite"></p>
     <pre id="text"></pre>
@@ -85,9 +86,8 @@
   if (!text) { $('none').classList.remove('hidden'); $('sub').classList.add('hidden'); return; }
   $('has').classList.remove('hidden');
   $('text').textContent = text;
-  /* The address the privacy policy gives for questions about the app. */
-  $('mail').href = 'mailto:devdolev@gmail.com?subject=' + encodeURIComponent('AquaPlay crash report') +
-    '&body=' + encodeURIComponent('What happened:\n\n\n' + text);
+  /* Reports go to AquaPlay's Discord, not by email (the owner, 3 Dec 2026):
+     its support channel, or a private message to @Dolev. */
   var say = function (s) { $('said').textContent = s; };
 
   function copyOld() {
@@ -100,8 +100,8 @@
     return ok;
   }
   $('copy').addEventListener('click', function () {
-    var done = function () { say('Copied. Paste it in your message.'); };
-    var fail = function () { say(copyOld() ? 'Copied. Paste it in your message.' : 'Could not copy: select the text below and copy it.'); };
+    var done = function () { say('Copied. Paste it on Discord, in the support channel or a private message to @Dolev.'); };
+    var fail = function () { say(copyOld() ? 'Copied. Paste it on Discord, in the support channel or a private message to @Dolev.' : 'Could not copy: select the text below and copy it.'); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fail);
     else fail();
   });
