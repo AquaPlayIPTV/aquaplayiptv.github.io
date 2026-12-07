@@ -84,7 +84,7 @@ if (/^#[a-z]=/.test(location.hash)) location.replace('pair.html' + location.sear
           <span><small>Downloader code</small>1167505</span>
         </a>
       </div>
-      <p class="hero-note in" style="--d:.32s">Samsung installs once from a computer: <a href="samsung.html">how</a>. On Fire TV, type the code into the Downloader app.</p>
+      <p class="hero-note in" style="--d:.32s">Samsung installs once from a computer: <a href="samsung.html">how</a>.<br>On Fire TV, type the code into the Downloader app.</p>
     </div>
     <div class="stage in" style="--d:.2s">
       <span class="halo" aria-hidden="true"></span>
@@ -311,6 +311,13 @@ if (/^#[a-z]=/.test(location.hash)) location.replace('pair.html' + location.sear
     </div>
   </div>
 </footer>
+<script>/* Download (top bar or menu): scroll up so the whole hero shows, with the four buttons in their place, and a soft
+   white glow breathes once around them, starting at once. On a short screen where the hero is taller than the window, the buttons are centred instead. */
+addEventListener("click",e=>{const a=e.target.closest('a[href="#tvs"]');if(!a)return;const t=document.getElementById("tvs");if(!t)return;e.preventDefault();
+const r=t.getBoundingClientRect(),y=scrollY+r.bottom+24<=innerHeight?0:Math.max(0,scrollY+r.top-(innerHeight-r.height)/2);
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;scrollTo({top:y,behavior:still?"auto":"smooth"});
+t.classList.remove("ping");void t.offsetWidth;t.classList.add("ping");clearTimeout(t._ping);t._ping=setTimeout(()=>t.classList.remove("ping"),5000);
+const f=t.querySelector(".badge");if(f)f.focus({preventScroll:true})});</script>
 <script>/* the phone menu closes after a pick, a tap outside, or Escape */
 addEventListener("click",e=>{const m=document.querySelector(".menu[open]");if(m&&(e.target.closest(".menu-panel a")||!e.target.closest(".menu")))m.open=false});
 addEventListener("keydown",e=>{const m=document.querySelector(".menu[open]");if(m&&e.key==="Escape"){m.open=false;m.querySelector("summary").focus()}});</script>
