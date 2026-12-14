@@ -184,6 +184,17 @@
     <p class="note" id="s-note"></p>
   </div>
 
+  <!-- An addon's address, for the TV whose code was scanned (js/addons.js's
+       #a=; 1.0.57): pasted here instead of typed with a remote. -->
+  <div id="addon-send" class="card" hidden>
+    <p class="sub" id="a-intro"></p>
+    <textarea id="a-url" rows="4" dir="ltr" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://…/manifest.json" style="width:100%;box-sizing:border-box;font:inherit;padding:10px;border-radius:10px;word-break:break-all"></textarea>
+    <button type="button" class="send" id="a-btn"></button>
+    <button type="button" class="send another" id="a-more" hidden></button>
+    <p class="msg" id="a-status" role="status"></p>
+    <p class="note" id="a-note"></p>
+  </div>
+
   <!-- The camera, in the page: offered where the next step is scanning a
        television's code, on phones whose browser can read one. -->
   <button type="button" class="scan-btn" id="scan-btn" hidden></button>
@@ -303,6 +314,11 @@
     subsNot: 'That is not a subtitle file (.srt or .vtt).', subsBig: 'That file is too big for subtitles: up to 4 MB.',
     promoTitle: 'Send a promo code to your TV', promoIntro: 'Paste the AquaPlay code you were given for this TV, then send it.',
     promoBad: 'That is not a whole AquaPlay code. Paste all of it.',
+    addonTitle: 'Send an addon to your TV',
+    addonIntro: 'Paste the addon’s address (it ends in manifest.json) and send it. Your TV asks before adding it.',
+    addonBad: 'That is not an addon address. It starts with https:// or stremio://',
+    addonNote: 'The address is locked on this phone before it is sent, and only your TV can unlock it.',
+    addonAnother: 'Send another addon',
     bkTab: 'Backup',
     bkIntro: 'Choose an AquaPlay backup file saved on this phone. Your playlists, favourites and settings go to your TV.',
     bkNote: 'The backup is locked on this phone before it is sent, and only your TV can unlock it.',
@@ -362,6 +378,9 @@
   var PROMOW = {"es":{"promoTitle":"Envía un código promocional a tu TV","promoIntro":"Pega el código de AquaPlay que te dieron para esta TV y envíalo.","promoBad":"Eso no es un código de AquaPlay completo. Pégalo entero."},"fr":{"promoTitle":"Envoyer un code promo à votre TV","promoIntro":"Collez le code AquaPlay reçu pour cette TV, puis envoyez-le.","promoBad":"Ce n’est pas un code AquaPlay complet. Collez-le en entier."},"de":{"promoTitle":"Einen Aktionscode an den Fernseher senden","promoIntro":"Füge den AquaPlay-Code ein, den du für diesen Fernseher bekommen hast, und sende ihn.","promoBad":"Das ist kein vollständiger AquaPlay-Code. Füge ihn ganz ein."},"pt":{"promoTitle":"Envie um código promocional para a sua TV","promoIntro":"Cole o código AquaPlay que recebeu para esta TV e envie-o.","promoBad":"Isso não é um código AquaPlay completo. Cole-o inteiro."},"it":{"promoTitle":"Invia un codice promozionale alla TV","promoIntro":"Incolla il codice AquaPlay ricevuto per questa TV, poi invialo.","promoBad":"Non è un codice AquaPlay completo. Incollalo tutto."},"pl":{"promoTitle":"Wyślij kod promocyjny do telewizora","promoIntro":"Wklej kod AquaPlay otrzymany dla tego telewizora i wyślij go.","promoBad":"To nie jest pełny kod AquaPlay. Wklej go w całości."},"ru":{"promoTitle":"Отправить промокод на телевизор","promoIntro":"Вставьте код AquaPlay, полученный для этого телевизора, и отправьте его.","promoBad":"Это не полный код AquaPlay. Вставьте его целиком."},"hi":{"promoTitle":"अपने टीवी पर प्रोमो कोड भेजें","promoIntro":"इस टीवी के लिए मिला AquaPlay कोड चिपकाएँ, फिर भेजें।","promoBad":"यह पूरा AquaPlay कोड नहीं है। पूरा चिपकाएँ।"},"ja":{"promoTitle":"テレビにプロモーションコードを送る","promoIntro":"このテレビ用にもらった AquaPlay コードを貼り付けて送信してください。","promoBad":"完全な AquaPlay コードではありません。全体を貼り付けてください。"},"ko":{"promoTitle":"TV로 프로모션 코드 보내기","promoIntro":"이 TV용으로 받은 AquaPlay 코드를 붙여넣고 보내세요.","promoBad":"완전한 AquaPlay 코드가 아닙니다. 전체를 붙여넣으세요."},"he":{"promoTitle":"שליחת קוד הטבה לטלוויזיה","promoIntro":"הדביקו את קוד AquaPlay שקיבלתם עבור הטלוויזיה הזו ושלחו.","promoBad":"זה לא קוד AquaPlay שלם. הדביקו את כולו."},"ar":{"promoTitle":"أرسل رمزًا ترويجيًا إلى تلفازك","promoIntro":"الصق رمز AquaPlay الذي حصلت عليه لهذا التلفاز ثم أرسله.","promoBad":"هذا ليس رمز AquaPlay كاملًا. الصقه كله."},"zh":{"promoTitle":"把兑换码发送到电视","promoIntro":"粘贴为这台电视获得的 AquaPlay 兑换码，然后发送。","promoBad":"这不是完整的 AquaPlay 兑换码。请完整粘贴。"},"tr":{"promoTitle":"TV'nize promosyon kodu gönderin","promoIntro":"Bu TV için aldığınız AquaPlay kodunu yapıştırın ve gönderin.","promoBad":"Bu tam bir AquaPlay kodu değil. Tamamını yapıştırın."},"fi":{"promoTitle":"Lähetä tarjouskoodi televisioosi","promoIntro":"Liitä tälle televisiolle saamasi AquaPlay-koodi ja lähetä se.","promoBad":"Tämä ei ole kokonainen AquaPlay-koodi. Liitä koko koodi."},"vi":{"promoTitle":"Gửi mã khuyến mãi tới TV","promoIntro":"Dán mã AquaPlay bạn được cấp cho TV này, rồi gửi.","promoBad":"Đó không phải mã AquaPlay đầy đủ. Hãy dán toàn bộ mã."},"nl":{"promoTitle":"Stuur een promotiecode naar je tv","promoIntro":"Plak de AquaPlay-code die je voor deze tv hebt gekregen en stuur hem.","promoBad":"Dat is geen volledige AquaPlay-code. Plak hem helemaal."},"ro":{"promoTitle":"Trimite un cod promoțional la televizor","promoIntro":"Lipește codul AquaPlay primit pentru acest televizor, apoi trimite-l.","promoBad":"Acesta nu este un cod AquaPlay complet. Lipește-l pe tot."},"el":{"promoTitle":"Στείλτε έναν κωδικό προσφοράς στην τηλεόρασή σας","promoIntro":"Επικολλήστε τον κωδικό AquaPlay που λάβατε για αυτή την τηλεόραση και στείλτε τον.","promoBad":"Αυτός δεν είναι ολόκληρος κωδικός AquaPlay. Επικολλήστε τον όλο."},"uk":{"promoTitle":"Надішліть промокод на телевізор","promoIntro":"Вставте код AquaPlay, отриманий для цього телевізора, і надішліть його.","promoBad":"Це не повний код AquaPlay. Вставте його повністю."},"sv":{"promoTitle":"Skicka en kampanjkod till din tv","promoIntro":"Klistra in AquaPlay-koden du fick för den här tv:n och skicka den.","promoBad":"Det är inte en hel AquaPlay-kod. Klistra in hela."},"cs":{"promoTitle":"Pošlete do televize propagační kód","promoIntro":"Vložte kód AquaPlay, který jste pro tuto televizi dostali, a pošlete ho.","promoBad":"To není celý kód AquaPlay. Vložte ho celý."},"fa":{"promoTitle":"ارسال کد تبلیغاتی به تلویزیون","promoIntro":"کد AquaPlay که برای این تلویزیون گرفته‌اید را بچسبانید و بفرستید.","promoBad":"این یک کد کامل AquaPlay نیست. همه آن را بچسبانید."},"id":{"promoTitle":"Kirim kode promo ke TV Anda","promoIntro":"Tempel kode AquaPlay yang Anda terima untuk TV ini, lalu kirim.","promoBad":"Itu bukan kode AquaPlay yang lengkap. Tempel seluruhnya."}};
   /* Into LANG itself: MAGW has no Vietnamese, which the MAG words already carry (3 Nov 2026). */
   for (var pw in PROMOW) if (LANG[pw]) for (var pk in PROMOW[pw]) LANG[pw][pk] = PROMOW[pw][pk];
+  /* An addon's address from this phone (#a=, 1.0.57), into each language's. */
+  var ADDONW = {"es":{"addonTitle":"Envía un complemento a tu TV","addonIntro":"Pega la dirección del complemento (termina en manifest.json) y envíala. Tu TV pregunta antes de añadirlo.","addonBad":"Esa no es la dirección de un complemento. Empieza por https:// o stremio://","addonNote":"La dirección se cifra en este teléfono antes de enviarse y solo tu TV puede descifrarla.","addonAnother":"Enviar otro complemento"},"fr":{"addonTitle":"Envoyer une extension à votre TV","addonIntro":"Collez l’adresse de l’extension (elle finit par manifest.json) et envoyez-la. Votre TV demande avant de l’ajouter.","addonBad":"Ce n’est pas une adresse d’extension. Elle commence par https:// ou stremio://","addonNote":"L’adresse est chiffrée sur ce téléphone avant l’envoi, et seule votre TV peut la déchiffrer.","addonAnother":"Envoyer une autre extension"},"de":{"addonTitle":"Ein Add-on an den Fernseher senden","addonIntro":"Füge die Adresse des Add-ons ein (sie endet auf manifest.json) und sende sie. Dein Fernseher fragt, bevor es hinzugefügt wird.","addonBad":"Das ist keine Add-on-Adresse. Sie beginnt mit https:// oder stremio://","addonNote":"Die Adresse wird auf diesem Telefon verschlüsselt, und nur dein Fernseher kann sie entschlüsseln.","addonAnother":"Noch ein Add-on senden"},"pt":{"addonTitle":"Envie um suplemento para a sua TV","addonIntro":"Cole o endereço do suplemento (termina em manifest.json) e envie-o. A sua TV pergunta antes de o adicionar.","addonBad":"Isso não é o endereço de um suplemento. Começa por https:// ou stremio://","addonNote":"O endereço é cifrado neste telemóvel antes de ser enviado e só a sua TV o pode decifrar.","addonAnother":"Enviar outro suplemento"},"it":{"addonTitle":"Invia un add-on alla TV","addonIntro":"Incolla l’indirizzo dell’add-on (finisce con manifest.json) e invialo. La TV chiede prima di aggiungerlo.","addonBad":"Questo non è l’indirizzo di un add-on. Inizia con https:// o stremio://","addonNote":"L’indirizzo viene cifrato su questo telefono prima dell’invio e solo la tua TV può decifrarlo.","addonAnother":"Invia un altro add-on"},"pl":{"addonTitle":"Wyślij dodatek do telewizora","addonIntro":"Wklej adres dodatku (kończy się na manifest.json) i wyślij go. Telewizor zapyta, zanim go doda.","addonBad":"To nie jest adres dodatku. Zaczyna się od https:// lub stremio://","addonNote":"Adres jest szyfrowany na tym telefonie przed wysłaniem i tylko Twój telewizor może go odszyfrować.","addonAnother":"Wyślij kolejny dodatek"},"ru":{"addonTitle":"Отправить аддон на телевизор","addonIntro":"Вставьте адрес аддона (он заканчивается на manifest.json) и отправьте его. Телевизор спросит, прежде чем добавить его.","addonBad":"Это не адрес аддона. Он начинается с https:// или stremio://","addonNote":"Адрес шифруется на этом телефоне, и расшифровать его может только ваш телевизор.","addonAnother":"Отправить ещё один аддон"},"hi":{"addonTitle":"अपने टीवी पर ऐडऑन भेजें","addonIntro":"ऐडऑन का पता पेस्ट करें (यह manifest.json पर खत्म होता है) और भेजें। जोड़ने से पहले आपका टीवी पूछता है।","addonBad":"यह ऐडऑन का पता नहीं है। यह https:// या stremio:// से शुरू होता है","addonNote":"पता भेजने से पहले इसी फ़ोन पर लॉक किया जाता है, और केवल आपका टीवी इसे खोल सकता है।","addonAnother":"एक और ऐडऑन भेजें"},"ja":{"addonTitle":"テレビにアドオンを送る","addonIntro":"アドオンのアドレス（末尾が manifest.json）を貼り付けて送信してください。追加する前にテレビが確認します。","addonBad":"アドオンのアドレスではありません。https:// または stremio:// で始まります","addonNote":"アドレスはこのスマートフォンで暗号化してから送られ、テレビだけが復号できます。","addonAnother":"別のアドオンを送る"},"ko":{"addonTitle":"TV로 애드온 보내기","addonIntro":"애드온 주소(manifest.json으로 끝남)를 붙여넣고 보내세요. 추가하기 전에 TV가 확인합니다.","addonBad":"애드온 주소가 아닙니다. https:// 또는 stremio://로 시작합니다","addonNote":"주소는 이 휴대폰에서 암호화된 뒤 전송되며 TV만 해독할 수 있습니다.","addonAnother":"다른 애드온 보내기"},"he":{"addonTitle":"שליחת תוסף לטלוויזיה","addonIntro":"הדביקו את כתובת התוסף (היא מסתיימת ב-manifest.json) ושלחו. הטלוויזיה תשאל לפני שתוסיף אותו.","addonBad":"זו לא כתובת של תוסף. היא מתחילה ב-https:// או ב-stremio://","addonNote":"הכתובת ננעלת בטלפון הזה לפני השליחה, ורק הטלוויזיה שלכם יכולה לפתוח אותה.","addonAnother":"שליחת תוסף נוסף"},"ar":{"addonTitle":"أرسل ملحقًا إلى تلفازك","addonIntro":"الصق عنوان الملحق (ينتهي بـ manifest.json) وأرسله. يسأل تلفازك قبل إضافته.","addonBad":"هذا ليس عنوان ملحق. يبدأ بـ https:// أو stremio://","addonNote":"يُقفل العنوان على هذا الهاتف قبل إرساله، ولا يفتحه إلا تلفازك.","addonAnother":"أرسل ملحقًا آخر"},"zh":{"addonTitle":"把插件发送到电视","addonIntro":"粘贴插件地址（以 manifest.json 结尾）并发送。电视会在添加前询问。","addonBad":"这不是插件地址。它以 https:// 或 stremio:// 开头","addonNote":"地址在发送前会在这部手机上加密，只有您的电视能解开。","addonAnother":"再发送一个插件"},"tr":{"addonTitle":"TV'nize eklenti gönderin","addonIntro":"Eklentinin adresini yapıştırın (manifest.json ile biter) ve gönderin. TV'niz eklemeden önce sorar.","addonBad":"Bu bir eklenti adresi değil. https:// veya stremio:// ile başlar","addonNote":"Adres, gönderilmeden önce bu telefonda kilitlenir ve kilidi yalnızca TV'niz açabilir.","addonAnother":"Başka bir eklenti gönderin"},"fi":{"addonTitle":"Lähetä lisäosa televisioosi","addonIntro":"Liitä lisäosan osoite (se päättyy manifest.json) ja lähetä se. Televisio kysyy ennen kuin lisää sen.","addonBad":"Tämä ei ole lisäosan osoite. Se alkaa https:// tai stremio://","addonNote":"Osoite lukitaan tässä puhelimessa ennen lähettämistä, ja vain televisiosi voi avata sen.","addonAnother":"Lähetä toinen lisäosa"},"vi":{"addonTitle":"Gửi tiện ích tới TV","addonIntro":"Dán địa chỉ tiện ích (kết thúc bằng manifest.json) rồi gửi. TV sẽ hỏi trước khi thêm.","addonBad":"Đây không phải địa chỉ tiện ích. Nó bắt đầu bằng https:// hoặc stremio://","addonNote":"Địa chỉ được khóa trên điện thoại này trước khi gửi, và chỉ TV của bạn mở được.","addonAnother":"Gửi thêm tiện ích"},"nl":{"addonTitle":"Stuur een add-on naar je tv","addonIntro":"Plak het adres van de add-on (het eindigt op manifest.json) en verstuur het. Je tv vraagt eerst of je hem wilt toevoegen.","addonBad":"Dit is geen add-on-adres. Het begint met https:// of stremio://","addonNote":"Het adres wordt op deze telefoon vergrendeld voordat het wordt verstuurd, en alleen je tv kan het ontgrendelen.","addonAnother":"Nog een add-on sturen"},"ro":{"addonTitle":"Trimite un supliment la televizor","addonIntro":"Lipește adresa suplimentului (se termină cu manifest.json) și trimite-o. Televizorul întreabă înainte să-l adauge.","addonBad":"Aceasta nu este adresa unui supliment. Începe cu https:// sau stremio://","addonNote":"Adresa este blocată pe acest telefon înainte de a fi trimisă și doar televizorul tău o poate debloca.","addonAnother":"Trimite încă un supliment"},"el":{"addonTitle":"Στείλτε ένα πρόσθετο στην τηλεόρασή σας","addonIntro":"Επικολλήστε τη διεύθυνση του πρόσθετου (τελειώνει σε manifest.json) και στείλτε την. Η τηλεόραση ρωτά πριν το προσθέσει.","addonBad":"Αυτή δεν είναι διεύθυνση πρόσθετου. Αρχίζει με https:// ή stremio://","addonNote":"Η διεύθυνση κλειδώνεται σε αυτό το τηλέφωνο πριν σταλεί και μόνο η τηλεόρασή σας μπορεί να την ξεκλειδώσει.","addonAnother":"Στείλτε κι άλλο πρόσθετο"},"uk":{"addonTitle":"Надішліть доповнення на телевізор","addonIntro":"Вставте адресу доповнення (вона закінчується на manifest.json) і надішліть її. Телевізор запитає, перш ніж додати його.","addonBad":"Це не адреса доповнення. Вона починається з https:// або stremio://","addonNote":"Адреса блокується на цьому телефоні перед надсиланням, і розблокувати її може лише ваш телевізор.","addonAnother":"Надіслати ще одне доповнення"},"sv":{"addonTitle":"Skicka ett tillägg till din tv","addonIntro":"Klistra in tilläggets adress (den slutar på manifest.json) och skicka den. Din tv frågar innan det läggs till.","addonBad":"Det är inte en tilläggsadress. Den börjar med https:// eller stremio://","addonNote":"Adressen låses på den här telefonen innan den skickas, och bara din tv kan låsa upp den.","addonAnother":"Skicka ett tillägg till"},"cs":{"addonTitle":"Pošlete doplněk do televize","addonIntro":"Vložte adresu doplňku (končí na manifest.json) a odešlete ji. Televize se zeptá, než ho přidá.","addonBad":"To není adresa doplňku. Začíná na https:// nebo stremio://","addonNote":"Adresa se před odesláním zamkne na tomto telefonu a odemknout ji může jen vaše televize.","addonAnother":"Poslat další doplněk"},"fa":{"addonTitle":"ارسال افزونه به تلویزیون","addonIntro":"نشانی افزونه را (که به manifest.json ختم می‌شود) بچسبانید و بفرستید. تلویزیون پیش از افزودن می‌پرسد.","addonBad":"این نشانی افزونه نیست. با https:// یا stremio:// شروع می‌شود","addonNote":"نشانی پیش از ارسال روی همین گوشی قفل می‌شود و فقط تلویزیون شما می‌تواند قفلش را باز کند.","addonAnother":"ارسال افزونهٔ دیگر"},"id":{"addonTitle":"Kirim add-on ke TV Anda","addonIntro":"Tempel alamat add-on (berakhir dengan manifest.json) lalu kirim. TV Anda bertanya dulu sebelum menambahkannya.","addonBad":"Itu bukan alamat add-on. Alamatnya diawali https:// atau stremio://","addonNote":"Alamat dikunci di ponsel ini sebelum dikirim, dan hanya TV Anda yang dapat membukanya.","addonAnother":"Kirim add-on lain"}};
+  for (var aw in ADDONW) if (LANG[aw]) for (var ak in ADDONW[aw]) LANG[aw][ak] = ADDONW[aw][ak];
   for (var mo in MAGOLD) if (MAGW[mo]) MAGW[mo].magOld = MAGOLD[mo];
   for (var mc in MAGW) if (LANG[mc]) for (var mk in MAGW[mc]) LANG[mc][mk] = MAGW[mc][mk];
   var langs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']);
@@ -530,10 +549,10 @@
      never shows the button, and the camera app still works as it always did.
      Nothing is loaded from anywhere to do it — the page stays self-contained.
 
-     Only a code that is this page's, carrying a television's #b=, #x= or #r=,
+     Only a code that is this page's, carrying a television's #b=, #x=, #r=, #s= or #a=,
      is taken, and only its part after the '#' — which this page then reads
      as if it had been opened with it (the hashchange above starts it over). */
-  var OUR_CODE = /^https:\/\/(?:aquaplayiptv\.github\.io\/|dolev24\.github\.io\/aquaplay-iptv\/pair\.html)(?:\?v=[0-9A-Za-z.-]{1,20})?(#(?:b|x|r|s)=[A-Za-z0-9_-]{16,64}\.[A-Za-z0-9_-]{43}(?:&[a-z]=[12])*)$/i;
+  var OUR_CODE = /^https:\/\/(?:aquaplayiptv\.github\.io\/|dolev24\.github\.io\/aquaplay-iptv\/pair\.html)(?:\?v=[0-9A-Za-z.-]{1,20})?(#(?:b|x|r|s|a)=[A-Za-z0-9_-]{16,64}\.[A-Za-z0-9_-]{43}(?:&[a-z]=[12])*)$/i;
   var scanStream = null, scanTimer = null;
 
   function offerScan(labelKey) {
@@ -800,6 +819,49 @@
   }
 
   /* ---- which way this page was opened ---- */
+  /* ---- an addon's address, for the TV that showed the code (#a=; 1.0.57) ----
+     An addon's own set-up page is on this phone, and the address it gives is
+     long, often with the viewer's own key in it: pasted here, it goes to the
+     TV locked, under a label of its own (aquaplay5). The TV (js/addons.js)
+     reads it and asks before adding it; this page only checks that it is a
+     web address, or Stremio's own stremio:// form of one. */
+  var addonHash = /[#&]a=([A-Za-z0-9_-]{16,64})\.([A-Za-z0-9_-]{43})(?:&|$)/.exec(location.hash);
+  if (addonHash) {
+    /* A TV that keeps listening after the first says so (&m=1): then one
+       address after another goes from here, on the same code. */
+    var addonMore = /[#&]m=1(?:&|$)/.test(location.hash);
+    $('addon-send').hidden = false;
+    $('t-title').textContent = WORDS.addonTitle;
+    document.title = 'AquaPlay — ' + WORDS.addonTitle;
+    if (history.replaceState) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+    $('a-intro').textContent = WORDS.addonIntro;
+    $('a-note').textContent = WORDS.addonNote;
+    $('a-btn').textContent = WORDS.send;
+    $('a-more').textContent = WORDS.addonAnother;
+    $('a-more').onclick = function () {
+      $('a-url').value = ''; sayA('');
+      $('a-more').hidden = true; $('a-btn').hidden = false; $('a-btn').disabled = false;
+      try { $('a-url').focus(); } catch (e) {}
+    };
+    var sayA = function (text, ok) { $('a-status').textContent = text || ''; $('a-status').className = 'msg' + (ok ? ' ok' : ''); };
+    $('a-btn').addEventListener('click', function () {
+      /* Without the page's own words, if a paste brought them, and without
+         the spaces and line breaks a long address picks up on the way. */
+      var url = pageWordsOut($('a-url').value).replace(/\s+/g, '');
+      if (url.length > 2048 || !/^(?:https?|stremio):\/\/[^\/?#]+/i.test(url)) { sayA(WORDS.addonBad); return; }
+      $('a-btn').disabled = true; sayA(WORDS.sending, true);
+      lock({ v: 1, type: 'addon', url: url }, addonHash[2], 'aquaplay5').then(function (body) {
+        return fetch(RELAY + addonHash[1], { method: 'POST', body: body, cache: 'no-store', referrerPolicy: 'no-referrer' }).then(function (r) {
+          if (!r.ok) throw new Error(WORDS.relayFail + ' (PHONE-RELAY-' + r.status + ')');
+        }, function () { throw new Error(WORDS.relayFail + ' (PHONE-NO-CONNECTION)'); });
+      }).then(function () {
+        sayA(WORDS.sent, true);
+        if (addonMore) { $('a-btn').hidden = true; $('a-more').hidden = false; }
+      }, function (e) { $('a-btn').disabled = false; sayA((e && e.message) || WORDS.relayFail); });
+    }, false);
+    return;
+  }
+
   /* ---- an AquaPlay promo code, for the TV that showed the code (#c=; F2) ----
      The TV (js/premium.js) checks it is a code made for itself; this page
      only sees that it looks like one, 103 characters of the code alphabet. */
