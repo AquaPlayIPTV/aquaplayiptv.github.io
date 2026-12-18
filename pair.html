@@ -16,7 +16,8 @@
 
      The playlist is locked on this phone with AES-GCM and a key the
      television made and put in the code, then handed to a public relay
-     (ntfy.sh), which only ever holds the locked form. The key is after the #,
+     (ntfy.sh, through AquaPlay's own Worker since 18 Dec 2026: see SEND),
+     which only ever holds the locked form. The key is after the #,
      and a browser never sends that part of an address to anyone — not to the
      relay, and not to whoever serves this page.
 
@@ -278,6 +279,19 @@
   'use strict';
 
   var RELAY = 'https://ntfy.sh/';
+  /* Where this page sends. ntfy.sh stopped taking messages from web pages on
+     other sites on 16 December 2026 (a 403 with no CORS header, which the
+     phone's browser reports as no connection: PHONE-NO-CONNECTION). It still
+     takes them from a server, so the page sends through AquaPlay's own
+     Worker (server/src/worker.js, /relay/), which passes the locked message on
+     to the same ntfy.sh address, unread. Listening (the backup fetch, the TV's
+     answer) is still straight from ntfy.sh, which allows it, and so is the TV
+     itself: a set already out there needs no update. If the Worker cannot be
+     reached at all, ntfy.sh is tried directly, as before. */
+  var SEND = 'https://aquaplay.aquaplay-licence.workers.dev/relay/';
+  function relaySend(topic, init) {
+    return fetch(SEND + topic, init).then(null, function () { return fetch(RELAY + topic, init); });
+  }
 
   /* ---- words ---- */
   var WORDS = {
@@ -510,7 +524,7 @@
   }
   function postAll(topic, bodies, i) {
     if (i >= bodies.length) return Promise.resolve({ ok: true });
-    return fetch(RELAY + topic, { method: 'POST', body: bodies[i], cache: 'no-store', referrerPolicy: 'no-referrer' }).then(function (r) {
+    return relaySend(topic, { method: 'POST', body: bodies[i], cache: 'no-store', referrerPolicy: 'no-referrer' }).then(function (r) {
       return r.ok ? postAll(topic, bodies, i + 1) : r;
     });
   }
@@ -789,7 +803,7 @@
         }).then(function (ct) {
           var out = new Uint8Array(12 + ct.byteLength);
           out.set(iv, 0); out.set(new Uint8Array(ct), 12);
-          return fetch(RELAY + stopic, { method: 'PUT', body: out, cache: 'no-store', referrerPolicy: 'no-referrer',
+          return relaySend(stopic, { method: 'PUT', body: out, cache: 'no-store', referrerPolicy: 'no-referrer',
             headers: { 'Filename': 'aquaplay.bin', 'Message': 'aquaplay3' } }).then(function (r) {
               if (!r.ok) throw new Error(WORDS.relayFail + ' (PHONE-RELAY-' + r.status + ')');
             }, function () { throw new Error(WORDS.relayFail + ' (PHONE-NO-CONNECTION)'); });
@@ -851,7 +865,7 @@
       if (url.length > 2048 || !/^(?:https?|stremio):\/\/[^\/?#]+/i.test(url)) { sayA(WORDS.addonBad); return; }
       $('a-btn').disabled = true; sayA(WORDS.sending, true);
       lock({ v: 1, type: 'addon', url: url }, addonHash[2], 'aquaplay5').then(function (body) {
-        return fetch(RELAY + addonHash[1], { method: 'POST', body: body, cache: 'no-store', referrerPolicy: 'no-referrer' }).then(function (r) {
+        return relaySend(addonHash[1], { method: 'POST', body: body, cache: 'no-store', referrerPolicy: 'no-referrer' }).then(function (r) {
           if (!r.ok) throw new Error(WORDS.relayFail + ' (PHONE-RELAY-' + r.status + ')');
         }, function () { throw new Error(WORDS.relayFail + ' (PHONE-NO-CONNECTION)'); });
       }).then(function () {
@@ -880,7 +894,7 @@
       if (!/^[2-9A-HJ-NP-Z]{103}$/.test(code)) { sayC(WORDS.promoBad); return; }
       $('c-btn').disabled = true; sayC(WORDS.sending, true);
       lock({ v: 1, type: 'promo', code: code }, promoHash[2]).then(function (body) {
-        return fetch(RELAY + promoHash[1], { method: 'POST', body: body, cache: 'no-store', referrerPolicy: 'no-referrer' });
+        return relaySend(promoHash[1], { method: 'POST', body: body, cache: 'no-store', referrerPolicy: 'no-referrer' });
       }).then(function (r) {
         if (!r.ok) throw new Error(WORDS.relayFail + ' (PHONE-RELAY-' + r.status + ')');
         sayC(WORDS.sent, true);
@@ -1238,7 +1252,7 @@
      no, or could not be reached at all. */
   function send(obj) {
     return lock(obj, relay[2]).then(function (body) {
-      return fetch(RELAY + relay[1], { method: 'POST', body: body, cache: 'no-store', referrerPolicy: 'no-referrer' });
+      return relaySend(relay[1], { method: 'POST', body: body, cache: 'no-store', referrerPolicy: 'no-referrer' });
     }).then(function (r) {
       if (!r.ok) throw new Error(WORDS.relayFail + ' (PHONE-RELAY-' + r.status + ')');
     }, function () { throw new Error(WORDS.relayFail + ' (PHONE-NO-CONNECTION)'); });
@@ -1295,7 +1309,7 @@
           var out = new Uint8Array(12 + ct.byteLength);
           out.set(iv, 0); out.set(new Uint8Array(ct), 12);
           if (out.length > FILE_MAX) throw new Error(WORDS.plFileBig);
-          return fetch(RELAY + relay[1], { method: 'PUT', body: out, cache: 'no-store', referrerPolicy: 'no-referrer',
+          return relaySend(relay[1], { method: 'PUT', body: out, cache: 'no-store', referrerPolicy: 'no-referrer',
             headers: { 'Filename': 'aquaplay.bin', 'Message': FILE_LABEL } }).then(function (r) {
               if (!r.ok) throw new Error(WORDS.relayFail + ' (PHONE-RELAY-' + r.status + ')');
             }, function () { throw new Error(WORDS.relayFail + ' (PHONE-NO-CONNECTION)'); });
