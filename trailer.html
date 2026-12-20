@@ -9,6 +9,11 @@
      page's whole job. Only the origin goes, as browsers do by default. -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="data:,">
+<!-- YouTube's hosts, connected to while this page loads: on a 2017 set each
+     secure connection costs a second or more, one after another otherwise. -->
+<link rel="preconnect" href="https://www.youtube.com">
+<link rel="preconnect" href="https://www.youtube-nocookie.com">
+<link rel="preconnect" href="https://i.ytimg.com">
 <title>AquaPlay trailer</title>
 <!-- trailer.html: a film's or a series' trailer, for the AquaPlay app
      (app/js/trailer.js), published as https://aquaplay.live/trailer.html.
@@ -48,6 +53,9 @@
   var id = /^[A-Za-z0-9_-]{11}$/.test(args.v || '') ? args.v : '';
   var hl = /^[a-z]{2}(-[A-Za-z]{2})?$/.test(args.hl || '') ? args.hl : 'en';
   var app = window.parent;
+  /* A 2017 or 2018 set (the app says so): YouTube's player starts slowly
+     there, so 'blocked' waits longer. */
+  var slow = args.slow === '1';
 
   /* To the app, whatever its address: a TV app's page has none to name
      (Samsung's is a file), and nothing said here is private. */
@@ -57,6 +65,9 @@
   }
 
   if (!id) { tell({ ev: 'error', code: 'id' }); return; }
+  /* Steps on the way, so the app waits while it is getting there: this
+     page, YouTube's script (api), the player's frame (frame). */
+  tell({ ev: 'page' });
 
   var player = null, ready = false, started = false, ticker = null, startWait = null;
 
@@ -71,6 +82,7 @@
   }
 
   window.onYouTubeIframeAPIReady = function () {
+    tell({ ev: 'api' });
     player = new YT.Player('p', {
       host: 'https://www.youtube-nocookie.com',
       videoId: id,
@@ -93,7 +105,7 @@
             var s = -1;
             try { s = player.getPlayerState(); } catch (e) {}
             if (!started && (s === -1 || s === 5)) tell({ ev: 'blocked', code: 'blocked' });
-          }, 10000);
+          }, slow ? 25000 : 10000);
         },
         onStateChange: function (e) {
           var n = now();
@@ -114,6 +126,10 @@
         }
       }
     });
+    try {
+      var fr = (player.getIframe && player.getIframe()) || document.getElementById('p');
+      if (fr && fr.tagName === 'IFRAME') fr.addEventListener('load', function () { if (!ready) tell({ ev: 'frame' }); }, false);
+    } catch (e) {}
   };
 
   window.addEventListener('message', function (e) {
