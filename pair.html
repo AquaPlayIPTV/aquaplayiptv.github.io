@@ -58,13 +58,17 @@
      labels and the note under it, and every paste brought them back). */
   body{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
   input, textarea, .det{ -webkit-user-select:text; user-select:text; -webkit-touch-callout:default; }
-  input{
+  input, select{
     width:100%; padding:13px 14px; border-radius:12px; font:inherit; font-size:16px;
     color:#fff; background:rgba(10,14,21,.7); border:1px solid rgba(120,160,235,.17);
   }
+  select option{ color:#fff; background:#141b27; }
+  #ua-row{ margin-bottom:14px; }
+  #ua-row label{ margin-bottom:0; }
+  #ua-own{ margin-top:8px; }
   /* Hebrew and Arabic: the page right to left, an address or a login as typed. */
   html[dir=rtl] input{ direction:ltr; text-align:left; }
-  input:focus{ outline:none; border-color:#4c8dff; box-shadow:0 0 0 3px rgba(76,141,255,.35); }
+  input:focus, select:focus{ outline:none; border-color:#4c8dff; box-shadow:0 0 0 3px rgba(76,141,255,.35); }
   .file-pick input{ padding:10px 12px; font-size:15px; color:#c9d1dd; }
   .file-note{ margin:-6px 0 14px; color:#6fe0a0; }
   .send{
@@ -74,6 +78,14 @@
   }
   .send:disabled{ opacity:.55; }
   .send.another{ margin-top:12px; background:rgba(255,255,255,.03); border:1px solid rgba(120,160,235,.32); color:#f4f4f5; }
+  /* Playlists waiting to go together (Add another playlist, before Send). */
+  #queue{ list-style:none; margin:0 0 18px; padding:0; }
+  #queue li{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin:0 0 8px; padding:12px 14px; border-radius:14px; border:1px solid rgba(120,160,235,.25); background:rgba(255,255,255,.04); }
+  #queue b{ flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #queue button{ min-height:44px; padding:0 8px; border:0; background:none; font:inherit; font-size:15px; color:#9fc1ff; }
+  #queue small{ flex:1 0 100%; font-size:14px; line-height:1.4; color:#aab3c2; overflow-wrap:anywhere; }
+  #queue .bad{ color:#ff8a95; }
+  #plus{ margin-bottom:16px; }
   .msg{ min-height:24px; margin:16px 0 0; color:#ff8a95; }
   .msg.ok{ color:#6fe0a0; }
   .a-log{ list-style:none; margin:6px 0 0; padding:0; }
@@ -123,7 +135,7 @@
   .file-pick > span{ margin:0; padding:12px; border-radius:99px; text-align:center; font-size:15px; font-weight:600; color:#f4f4f5; border:1px solid rgba(120,160,235,.25); background:rgba(255,255,255,.04); }
   .lock{ display:flex; gap:8px; align-items:flex-start; margin:2px 0 14px; font-size:14px; color:#aab3c2; }
   .lock svg{ flex:none; width:16px; height:16px; margin-top:2px; }
-  .done .tabs, .done #f-backup, .done label, .done .lock, .done #send, .done .file-note{ display:none; }
+  .done .tabs, .done #queue, .done #plus, .done #f-backup, .done label, .done .lock, .done #send, .done .file-note{ display:none; }
   .done{ display:flex; flex-direction:column; }
   .done #another{ order:1; margin-top:18px; }
   .done #msg{ position:relative; padding:66px 0 10px; font-size:20px; text-align:center; color:#fff; }
@@ -212,6 +224,7 @@
        missing; the browser's own bubble stopped the send without a word on
        the page (2 Nov 2026). -->
   <form id="form" class="card" autocomplete="off" novalidate hidden>
+    <ul id="queue" hidden></ul>
     <div class="tabs" role="tablist">
       <button type="button" role="tab" id="tab-m3u" aria-selected="true">M3U</button>
       <button type="button" role="tab" id="tab-xtream" aria-selected="false">Xtream Codes</button>
@@ -244,6 +257,14 @@
         <input type="url" id="x-epg" dir="ltr" inputmode="url" autocapitalize="off" spellcheck="false" autocorrect="off" autocomplete="off"></label>
     </div>
 
+    <!-- Which app the provider is told is asking (22 Dec 2026, js/agent.js),
+         for an M3U or Xtream playlist. A TV that does not know it leaves it out. -->
+    <div id="ua-row">
+      <label><span>User-Agent <em id="t-opt4">optional</em></span>
+        <select id="ua"><option value="" id="t-uaauto">Automatic</option><option value="vlc">VLC</option><option value="browser" id="t-uaweb">Web browser</option><option value="own" id="t-uaown">Type your own</option></select></label>
+      <input type="text" id="ua-own" aria-label="User-Agent" maxlength="300" dir="ltr" autocapitalize="off" spellcheck="false" autocorrect="off" autocomplete="off" hidden>
+    </div>
+
     <!-- A MAG portal and the MAC it knows (P4, 25 Oct 2026): the TV checks
          them with the portal, as its own MAG form does (stalker.js). -->
     <div id="f-mag" hidden>
@@ -267,6 +288,7 @@
     <label id="name-row"><span><span id="t-name">Playlist name</span> <em id="t-opt2">optional</em></span>
       <input type="text" id="name" maxlength="80"></label>
 
+    <button type="button" class="send another" id="plus" hidden></button>
     <p class="note lock"><svg viewBox="0 0 24 24" fill="none" stroke="#6aa3ff" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span id="note"></span></p>
     <button type="submit" class="send" id="send">Send to TV</button>
     <button type="button" class="send another" id="another" hidden>Add another playlist</button>
@@ -304,13 +326,20 @@
         return r.text().then(function (t) { return { ok: true, text: t }; });
       }, function () { return { ok: false, text: '' }; });
     })).then(function (res) {
-      var anyOk = false, events = [], seenM = {};
+      var anyOk = false, events = [], seenM = {}, seenA = {};
       res.forEach(function (one) {
         if (one.ok) anyOk = true;
         String(one.text || '').split('\n').forEach(function (line) {
           if (!line) return;
           var ev = null; try { ev = JSON.parse(line); } catch (e) { return; }
-          if (!ev || ev.event !== 'message' || !ev.message || seenM[ev.message]) return;
+          if (!ev || ev.event !== 'message' || !ev.message) return;
+          if (ev.attachment && ev.attachment.url) {
+            if (seenA[ev.attachment.url]) return;
+            seenA[ev.attachment.url] = 1;
+            events.push(ev);
+            return;
+          }
+          if (seenM[ev.message]) return;
           seenM[ev.message] = 1;
           events.push(ev);
         });
@@ -324,6 +353,7 @@
   var WORDS = {
     title: 'Send a playlist to your TV',
     url: 'Playlist URL', epg: 'Guide (EPG) URL', optional: 'optional', host: 'Server URL',
+    uaAuto: 'Automatic', uaWeb: 'Web browser', uaOwn: 'Type your own',
     user: 'Username', pass: 'Password', name: 'Playlist name', send: 'Send to TV',
     sending: 'Sending…', sent: 'Sent. Look at your TV.', dead: 'Open this page by scanning the code on your TV.',
     needUrl: 'Enter the playlist URL.', badUrl: 'The address must start with http:// or https://', urlNone: 'Paste the playlist address (it starts with http)',
@@ -368,7 +398,8 @@
     bkNote: 'The backup is locked on this phone before it is sent, and only your TV can unlock it.',
     bkOld: 'Your TV needs AquaPlay 1.0.56 or newer for this. Or open “From another TV” on the TV and scan that code.',
     bkPremium: 'Restoring a backup is part of Premium on this TV.',
-    bkDone: 'Your TV restored: {names}. Enjoy!'
+    bkDone: 'Your TV restored: {names}. Enjoy!',
+    sendMany: 'Send {n} playlists to TV', edit: 'Edit', remove: 'Remove', manyOk: '{n} playlists were added to your TV. Enjoy!'
   };
   /* The English, kept as it is for the paste check below (WORDS becomes the
      viewer's language as the page opens). */
@@ -418,6 +449,9 @@
     "tr":{"magTab":"MAG portalı","portal":"Portal adresi","mac":"MAC adresi","needMag":"Portal adresini ve MAC adresini girin (altı çift, örneğin 00:1A:79:12:34:56)."},
     "fi":{"magTab":"MAG-portaali","portal":"Portaalin osoite","mac":"MAC-osoite","needMag":"Kirjoita portaalin osoite ja MAC-osoite (kuusi paria, kuten 00:1A:79:12:34:56)."},"vi":{"magTab":"Cổng MAG","portal":"Địa chỉ cổng","mac":"Địa chỉ MAC","needMag":"Nhập địa chỉ cổng và địa chỉ MAC (sáu cặp, như 00:1A:79:12:34:56).","magOld":"Cổng MAG cần AquaPlay 1.0.51 trở lên trên TV của bạn."},"nl":{"magTab":"MAG-portal","portal":"Portaladres","mac":"MAC-adres","needMag":"Vul het portaladres en het MAC-adres in (zes paren, zoals 00:1A:79:12:34:56).","magOld":"MAG-portals hebben AquaPlay 1.0.51 of nieuwer nodig op je tv."},"ro":{"magTab":"Portal MAG","portal":"Adresa portalului","mac":"Adresa MAC","needMag":"Introdu adresa portalului și adresa MAC (șase perechi, ca 00:1A:79:12:34:56).","magOld":"Portalurile MAG au nevoie de AquaPlay 1.0.51 sau mai nou pe televizor."},"el":{"magTab":"Πύλη MAG","portal":"Διεύθυνση πύλης","mac":"Διεύθυνση MAC","needMag":"Εισαγάγετε τη διεύθυνση της πύλης και τη διεύθυνση MAC (έξι ζεύγη, όπως 00:1A:79:12:34:56).","magOld":"Οι πύλες MAG χρειάζονται AquaPlay 1.0.51 ή νεότερο στην τηλεόρασή σας."},"uk":{"magTab":"Портал MAG","portal":"Адреса порталу","mac":"MAC-адреса","needMag":"Введіть адресу порталу та MAC-адресу (шість пар, як 00:1A:79:12:34:56).","magOld":"Для порталів MAG на телевізорі потрібен AquaPlay 1.0.51 або новіший."},"sv":{"magTab":"MAG-portal","portal":"Portaladress","mac":"MAC-adress","needMag":"Ange portaladressen och MAC-adressen (sex par, som 00:1A:79:12:34:56).","magOld":"MAG-portaler kräver AquaPlay 1.0.51 eller senare på din tv."},"cs":{"magTab":"Portál MAG","portal":"Adresa portálu","mac":"Adresa MAC","needMag":"Zadejte adresu portálu a adresu MAC (šest dvojic, například 00:1A:79:12:34:56).","magOld":"Portály MAG vyžadují v televizi AquaPlay 1.0.51 nebo novější."},"fa":{"magTab":"پورتال MAG","portal":"نشانی پورتال","mac":"نشانی MAC","needMag":"نشانی پورتال و نشانی MAC را وارد کنید (شش جفت، مانند 00:1A:79:12:34:56).","magOld":"پورتال‌های MAG به AquaPlay نسخهٔ 1.0.51 یا جدیدتر روی تلویزیون شما نیاز دارند."},"id":{"magTab":"Portal MAG","portal":"Alamat portal","mac":"Alamat MAC","needMag":"Masukkan alamat portal dan alamat MAC (enam pasang, seperti 00:1A:79:12:34:56).","magOld":"Portal MAG memerlukan AquaPlay 1.0.51 atau yang lebih baru di TV Anda."}};
   var MAGOLD = {"es":"Los portales MAG necesitan AquaPlay 1.0.51 o posterior en tu TV.","fr":"Les portails MAG nécessitent AquaPlay 1.0.51 ou plus récent sur votre TV.","de":"MAG-Portale brauchen AquaPlay 1.0.51 oder neuer auf deinem Fernseher.","pt":"Os portais MAG precisam do AquaPlay 1.0.51 ou mais recente na sua TV.","it":"I portali MAG richiedono AquaPlay 1.0.51 o successivo sulla TV.","pl":"Portale MAG wymagają AquaPlay 1.0.51 lub nowszego na telewizorze.","ru":"Для порталов MAG на телевизоре нужен AquaPlay 1.0.51 или новее.","hi":"MAG पोर्टल के लिए आपके टीवी पर AquaPlay 1.0.51 या नया होना चाहिए।","ja":"MAG ポータルにはテレビの AquaPlay 1.0.51 以降が必要です。","ko":"MAG 포털을 쓰려면 TV에 AquaPlay 1.0.51 이상이 필요합니다.","he":"פורטלים של MAG דורשים AquaPlay 1.0.51 ומעלה בטלוויזיה.","ar":"تحتاج بوابات MAG إلى AquaPlay 1.0.51 أو أحدث على تلفازك.","zh":"MAG 门户需要电视上的 AquaPlay 1.0.51 或更新版本。","tr":"MAG portalları için TV'nizde AquaPlay 1.0.51 veya üstü gerekir.","fi":"MAG-portaalit vaativat televisioon AquaPlay 1.0.51:n tai uudemman."};
+  /* The User-Agent's words (22 Dec 2026). */
+  var UAW = {"es":{"uaAuto":"Automático","uaWeb":"Navegador web","uaOwn":"Escribir el tuyo"},"fr":{"uaAuto":"Automatique","uaWeb":"Navigateur web","uaOwn":"Saisir le vôtre"},"de":{"uaAuto":"Automatisch","uaWeb":"Webbrowser","uaOwn":"Eigenen eingeben"},"pt":{"uaAuto":"Automático","uaWeb":"Navegador web","uaOwn":"Escrever o seu"},"it":{"uaAuto":"Automatico","uaWeb":"Browser web","uaOwn":"Scrivi il tuo"},"pl":{"uaAuto":"Automatycznie","uaWeb":"Przeglądarka internetowa","uaOwn":"Wpisz własny"},"ru":{"uaAuto":"Автоматически","uaWeb":"Веб-браузер","uaOwn":"Ввести свой"},"hi":{"uaAuto":"अपने-आप","uaWeb":"वेब ब्राउज़र","uaOwn":"अपना लिखें"},"ja":{"uaAuto":"自動","uaWeb":"ウェブブラウザ","uaOwn":"自分で入力"},"ko":{"uaAuto":"자동","uaWeb":"웹 브라우저","uaOwn":"직접 입력"},"he":{"uaAuto":"אוטומטי","uaWeb":"דפדפן אינטרנט","uaOwn":"הקלדה ידנית"},"ar":{"uaAuto":"تلقائي","uaWeb":"متصفح الويب","uaOwn":"اكتب ما تريد"},"zh":{"uaAuto":"自动","uaWeb":"网页浏览器","uaOwn":"自行输入"},"tr":{"uaAuto":"Otomatik","uaWeb":"Web tarayıcısı","uaOwn":"Kendiniz yazın"},"fi":{"uaAuto":"Automaattinen","uaWeb":"Verkkoselain","uaOwn":"Kirjoita oma"},"vi":{"uaAuto":"Tự động","uaWeb":"Trình duyệt web","uaOwn":"Tự nhập"},"nl":{"uaAuto":"Automatisch","uaWeb":"Webbrowser","uaOwn":"Zelf typen"},"ro":{"uaAuto":"Automat","uaWeb":"Browser web","uaOwn":"Scrie unul propriu"},"el":{"uaAuto":"Αυτόματο","uaWeb":"Πρόγραμμα περιήγησης","uaOwn":"Πληκτρολογήστε δικό σας"},"uk":{"uaAuto":"Автоматично","uaWeb":"Веббраузер","uaOwn":"Ввести свій"},"sv":{"uaAuto":"Automatiskt","uaWeb":"Webbläsare","uaOwn":"Skriv en egen"},"cs":{"uaAuto":"Automaticky","uaWeb":"Webový prohlížeč","uaOwn":"Zadat vlastní"},"fa":{"uaAuto":"خودکار","uaWeb":"مرورگر وب","uaOwn":"خودتان بنویسید"},"id":{"uaAuto":"Otomatis","uaWeb":"Peramban web","uaOwn":"Ketik sendiri"}};
+  for (var uw in UAW) if (LANG[uw]) for (var uk in UAW[uw]) LANG[uw][uk] = UAW[uw][uk];
   /* The promo code page's words (F2, 1.0.52), into each language's. */
   var PROMOW = {"es":{"promoTitle":"Envía un código promocional a tu TV","promoIntro":"Pega el código de AquaPlay que te dieron para esta TV y envíalo.","promoBad":"Eso no es un código de AquaPlay completo. Pégalo entero."},"fr":{"promoTitle":"Envoyer un code promo à votre TV","promoIntro":"Collez le code AquaPlay reçu pour cette TV, puis envoyez-le.","promoBad":"Ce n’est pas un code AquaPlay complet. Collez-le en entier."},"de":{"promoTitle":"Einen Aktionscode an den Fernseher senden","promoIntro":"Füge den AquaPlay-Code ein, den du für diesen Fernseher bekommen hast, und sende ihn.","promoBad":"Das ist kein vollständiger AquaPlay-Code. Füge ihn ganz ein."},"pt":{"promoTitle":"Envie um código promocional para a sua TV","promoIntro":"Cole o código AquaPlay que recebeu para esta TV e envie-o.","promoBad":"Isso não é um código AquaPlay completo. Cole-o inteiro."},"it":{"promoTitle":"Invia un codice promozionale alla TV","promoIntro":"Incolla il codice AquaPlay ricevuto per questa TV, poi invialo.","promoBad":"Non è un codice AquaPlay completo. Incollalo tutto."},"pl":{"promoTitle":"Wyślij kod promocyjny do telewizora","promoIntro":"Wklej kod AquaPlay otrzymany dla tego telewizora i wyślij go.","promoBad":"To nie jest pełny kod AquaPlay. Wklej go w całości."},"ru":{"promoTitle":"Отправить промокод на телевизор","promoIntro":"Вставьте код AquaPlay, полученный для этого телевизора, и отправьте его.","promoBad":"Это не полный код AquaPlay. Вставьте его целиком."},"hi":{"promoTitle":"अपने टीवी पर प्रोमो कोड भेजें","promoIntro":"इस टीवी के लिए मिला AquaPlay कोड चिपकाएँ, फिर भेजें।","promoBad":"यह पूरा AquaPlay कोड नहीं है। पूरा चिपकाएँ।"},"ja":{"promoTitle":"テレビにプロモーションコードを送る","promoIntro":"このテレビ用にもらった AquaPlay コードを貼り付けて送信してください。","promoBad":"完全な AquaPlay コードではありません。全体を貼り付けてください。"},"ko":{"promoTitle":"TV로 프로모션 코드 보내기","promoIntro":"이 TV용으로 받은 AquaPlay 코드를 붙여넣고 보내세요.","promoBad":"완전한 AquaPlay 코드가 아닙니다. 전체를 붙여넣으세요."},"he":{"promoTitle":"שליחת קוד הטבה לטלוויזיה","promoIntro":"הדביקו את קוד AquaPlay שקיבלתם עבור הטלוויזיה הזו ושלחו.","promoBad":"זה לא קוד AquaPlay שלם. הדביקו את כולו."},"ar":{"promoTitle":"أرسل رمزًا ترويجيًا إلى تلفازك","promoIntro":"الصق رمز AquaPlay الذي حصلت عليه لهذا التلفاز ثم أرسله.","promoBad":"هذا ليس رمز AquaPlay كاملًا. الصقه كله."},"zh":{"promoTitle":"把兑换码发送到电视","promoIntro":"粘贴为这台电视获得的 AquaPlay 兑换码，然后发送。","promoBad":"这不是完整的 AquaPlay 兑换码。请完整粘贴。"},"tr":{"promoTitle":"TV'nize promosyon kodu gönderin","promoIntro":"Bu TV için aldığınız AquaPlay kodunu yapıştırın ve gönderin.","promoBad":"Bu tam bir AquaPlay kodu değil. Tamamını yapıştırın."},"fi":{"promoTitle":"Lähetä tarjouskoodi televisioosi","promoIntro":"Liitä tälle televisiolle saamasi AquaPlay-koodi ja lähetä se.","promoBad":"Tämä ei ole kokonainen AquaPlay-koodi. Liitä koko koodi."},"vi":{"promoTitle":"Gửi mã khuyến mãi tới TV","promoIntro":"Dán mã AquaPlay bạn được cấp cho TV này, rồi gửi.","promoBad":"Đó không phải mã AquaPlay đầy đủ. Hãy dán toàn bộ mã."},"nl":{"promoTitle":"Stuur een promotiecode naar je tv","promoIntro":"Plak de AquaPlay-code die je voor deze tv hebt gekregen en stuur hem.","promoBad":"Dat is geen volledige AquaPlay-code. Plak hem helemaal."},"ro":{"promoTitle":"Trimite un cod promoțional la televizor","promoIntro":"Lipește codul AquaPlay primit pentru acest televizor, apoi trimite-l.","promoBad":"Acesta nu este un cod AquaPlay complet. Lipește-l pe tot."},"el":{"promoTitle":"Στείλτε έναν κωδικό προσφοράς στην τηλεόρασή σας","promoIntro":"Επικολλήστε τον κωδικό AquaPlay που λάβατε για αυτή την τηλεόραση και στείλτε τον.","promoBad":"Αυτός δεν είναι ολόκληρος κωδικός AquaPlay. Επικολλήστε τον όλο."},"uk":{"promoTitle":"Надішліть промокод на телевізор","promoIntro":"Вставте код AquaPlay, отриманий для цього телевізора, і надішліть його.","promoBad":"Це не повний код AquaPlay. Вставте його повністю."},"sv":{"promoTitle":"Skicka en kampanjkod till din tv","promoIntro":"Klistra in AquaPlay-koden du fick för den här tv:n och skicka den.","promoBad":"Det är inte en hel AquaPlay-kod. Klistra in hela."},"cs":{"promoTitle":"Pošlete do televize propagační kód","promoIntro":"Vložte kód AquaPlay, který jste pro tuto televizi dostali, a pošlete ho.","promoBad":"To není celý kód AquaPlay. Vložte ho celý."},"fa":{"promoTitle":"ارسال کد تبلیغاتی به تلویزیون","promoIntro":"کد AquaPlay که برای این تلویزیون گرفته‌اید را بچسبانید و بفرستید.","promoBad":"این یک کد کامل AquaPlay نیست. همه آن را بچسبانید."},"id":{"promoTitle":"Kirim kode promo ke TV Anda","promoIntro":"Tempel kode AquaPlay yang Anda terima untuk TV ini, lalu kirim.","promoBad":"Itu bukan kode AquaPlay yang lengkap. Tempel seluruhnya."}};
   /* Into LANG itself: MAGW has no Vietnamese, which the MAG words already carry (3 Nov 2026). */
@@ -428,6 +462,9 @@
   /* What the TV answers about an addon sent from here (18 Dec 2026). */
   var ADDONR = {"es":{"addonTvOk":"Tu TV añadió {name}.","addonTvHave":"{name} ya estaba en tu TV.","addonTvNo":"Elegiste no añadir {name} en tu TV.","addonTvUnread":"Tu TV no pudo leer ese complemento. Revisa la dirección y vuelve a enviarla."},"fr":{"addonTvOk":"Votre TV a ajouté {name}.","addonTvHave":"{name} était déjà sur votre TV.","addonTvNo":"Vous avez choisi de ne pas ajouter {name} sur votre TV.","addonTvUnread":"Votre TV n’a pas pu lire cette extension. Vérifiez l’adresse et renvoyez-la."},"de":{"addonTvOk":"Dein Fernseher hat {name} hinzugefügt.","addonTvHave":"{name} war schon auf deinem Fernseher.","addonTvNo":"Du hast {name} am Fernseher nicht hinzugefügt.","addonTvUnread":"Dein Fernseher konnte dieses Add-on nicht lesen. Prüfe die Adresse und sende sie erneut."},"pt":{"addonTvOk":"A sua TV adicionou {name}.","addonTvHave":"{name} já estava na sua TV.","addonTvNo":"Escolheu não adicionar {name} na sua TV.","addonTvUnread":"A sua TV não conseguiu ler esse suplemento. Verifique o endereço e envie-o novamente."},"it":{"addonTvOk":"La TV ha aggiunto {name}.","addonTvHave":"{name} era già sulla TV.","addonTvNo":"Hai scelto di non aggiungere {name} sulla TV.","addonTvUnread":"La TV non è riuscita a leggere questo add-on. Controlla l’indirizzo e invialo di nuovo."},"pl":{"addonTvOk":"Telewizor dodał {name}.","addonTvHave":"{name} był już na telewizorze.","addonTvNo":"Wybrano, aby nie dodawać {name} na telewizorze.","addonTvUnread":"Telewizor nie mógł odczytać tego dodatku. Sprawdź adres i wyślij go ponownie."},"ru":{"addonTvOk":"Телевизор добавил {name}.","addonTvHave":"{name} уже был на телевизоре.","addonTvNo":"Вы решили не добавлять {name} на телевизоре.","addonTvUnread":"Телевизор не смог прочитать этот аддон. Проверьте адрес и отправьте его снова."},"hi":{"addonTvOk":"आपके टीवी ने {name} जोड़ दिया।","addonTvHave":"{name} पहले से आपके टीवी पर था।","addonTvNo":"आपने टीवी पर {name} न जोड़ना चुना।","addonTvUnread":"आपका टीवी यह ऐडऑन नहीं पढ़ सका। पता जाँचें और फिर से भेजें।"},"ja":{"addonTvOk":"テレビに {name} が追加されました。","addonTvHave":"{name} はすでにテレビにあります。","addonTvNo":"テレビで {name} を追加しないことを選びました。","addonTvUnread":"テレビでこのアドオンを読み込めませんでした。アドレスを確認して、もう一度送ってください。"},"ko":{"addonTvOk":"TV에 {name}이(가) 추가되었습니다.","addonTvHave":"{name}은(는) 이미 TV에 있습니다.","addonTvNo":"TV에서 {name}을(를) 추가하지 않기로 했습니다.","addonTvUnread":"TV가 이 애드온을 읽지 못했습니다. 주소를 확인하고 다시 보내세요."},"he":{"addonTvOk":"הטלוויזיה הוסיפה את {name}.","addonTvHave":"{name} כבר היה בטלוויזיה.","addonTvNo":"בחרתם לא להוסיף את {name} בטלוויזיה.","addonTvUnread":"הטלוויזיה לא הצליחה לקרוא את התוסף. בדקו את הכתובת ושלחו שוב."},"ar":{"addonTvOk":"أضاف تلفازك {name}.","addonTvHave":"{name} موجود بالفعل على تلفازك.","addonTvNo":"اخترت عدم إضافة {name} على تلفازك.","addonTvUnread":"تعذّر على تلفازك قراءة هذا الملحق. تحقّق من العنوان وأرسله مرة أخرى."},"zh":{"addonTvOk":"电视已添加 {name}。","addonTvHave":"{name} 已在电视上。","addonTvNo":"你选择了不在电视上添加 {name}。","addonTvUnread":"电视无法读取这个插件。请检查地址后重新发送。"},"tr":{"addonTvOk":"TV'niz {name} eklentisini ekledi.","addonTvHave":"{name} zaten TV'nizde vardı.","addonTvNo":"TV'nizde {name} eklentisini eklememeyi seçtiniz.","addonTvUnread":"TV'niz bu eklentiyi okuyamadı. Adresi kontrol edip yeniden gönderin."},"fi":{"addonTvOk":"Televisiosi lisäsi lisäosan {name}.","addonTvHave":"{name} oli jo televisiossasi.","addonTvNo":"Valitsit, ettei {name} lisätä televisioon.","addonTvUnread":"Televisio ei voinut lukea tätä lisäosaa. Tarkista osoite ja lähetä se uudelleen."},"vi":{"addonTvOk":"TV đã thêm {name}.","addonTvHave":"{name} đã có trên TV.","addonTvNo":"Bạn đã chọn không thêm {name} trên TV.","addonTvUnread":"TV không đọc được tiện ích này. Hãy kiểm tra địa chỉ và gửi lại."},"nl":{"addonTvOk":"Je tv heeft {name} toegevoegd.","addonTvHave":"{name} stond al op je tv.","addonTvNo":"Je hebt gekozen {name} niet toe te voegen op je tv.","addonTvUnread":"Je tv kon deze add-on niet lezen. Controleer het adres en stuur het opnieuw."},"ro":{"addonTvOk":"Televizorul a adăugat {name}.","addonTvHave":"{name} era deja pe televizor.","addonTvNo":"Ai ales să nu adaugi {name} pe televizor.","addonTvUnread":"Televizorul nu a putut citi acest supliment. Verifică adresa și trimite-o din nou."},"el":{"addonTvOk":"Η τηλεόραση πρόσθεσε το {name}.","addonTvHave":"Το {name} υπήρχε ήδη στην τηλεόραση.","addonTvNo":"Επιλέξατε να μην προστεθεί το {name} στην τηλεόραση.","addonTvUnread":"Η τηλεόραση δεν μπόρεσε να διαβάσει αυτό το πρόσθετο. Ελέγξτε τη διεύθυνση και στείλτε τη ξανά."},"uk":{"addonTvOk":"Телевізор додав {name}.","addonTvHave":"{name} уже був на телевізорі.","addonTvNo":"Ви вирішили не додавати {name} на телевізорі.","addonTvUnread":"Телевізор не зміг прочитати це доповнення. Перевірте адресу й надішліть її знову."},"sv":{"addonTvOk":"Din tv lade till {name}.","addonTvHave":"{name} fanns redan på din tv.","addonTvNo":"Du valde att inte lägga till {name} på din tv.","addonTvUnread":"Din tv kunde inte läsa tillägget. Kontrollera adressen och skicka den igen."},"cs":{"addonTvOk":"Televize přidala {name}.","addonTvHave":"{name} už v televizi byl.","addonTvNo":"V televizi jste se rozhodli {name} nepřidat.","addonTvUnread":"Televize tento doplněk nedokázala přečíst. Zkontrolujte adresu a pošlete ji znovu."},"fa":{"addonTvOk":"تلویزیون {name} را افزود.","addonTvHave":"{name} از قبل روی تلویزیون بود.","addonTvNo":"انتخاب کردید {name} روی تلویزیون افزوده نشود.","addonTvUnread":"تلویزیون نتوانست این افزونه را بخواند. نشانی را بررسی کنید و دوباره بفرستید."},"id":{"addonTvOk":"TV Anda menambahkan {name}.","addonTvHave":"{name} sudah ada di TV Anda.","addonTvNo":"Anda memilih tidak menambahkan {name} di TV.","addonTvUnread":"TV Anda tidak dapat membaca add-on ini. Periksa alamatnya lalu kirim lagi."}};
   for (var ar in ADDONR) if (LANG[ar]) for (var rk in ADDONR[ar]) LANG[ar][rk] = ADDONR[ar][rk];
+  /* Several playlists in one go (22 Dec 2026), into each language's. */
+  var MANYW = {"es":{"sendMany":"Enviar {n} listas a la TV","edit":"Editar","remove":"Quitar","manyOk":"Se añadieron {n} listas a tu TV. ¡Disfruta!"},"fr":{"sendMany":"Envoyer {n} playlists à la TV","edit":"Modifier","remove":"Retirer","manyOk":"{n} playlists ont été ajoutées à votre TV. Bon visionnage !"},"de":{"sendMany":"{n} Playlists an TV senden","edit":"Bearbeiten","remove":"Entfernen","manyOk":"{n} Playlists wurden zu deinem TV hinzugefügt. Viel Spaß!"},"pt":{"sendMany":"Enviar {n} listas para a TV","edit":"Editar","remove":"Remover","manyOk":"{n} listas foram adicionadas à sua TV. Aproveite!"},"it":{"sendMany":"Invia {n} playlist alla TV","edit":"Modifica","remove":"Rimuovi","manyOk":"{n} playlist aggiunte alla tua TV. Buona visione!"},"pl":{"sendMany":"Wyślij playlisty do TV ({n})","edit":"Edytuj","remove":"Usuń","manyOk":"Dodano playlisty do telewizora: {n}. Miłego oglądania!"},"ru":{"sendMany":"Отправить плейлисты на ТВ ({n})","edit":"Изменить","remove":"Удалить","manyOk":"Плейлистов добавлено на ваш телевизор: {n}. Приятного просмотра!"},"hi":{"sendMany":"{n} प्लेलिस्ट टीवी पर भेजें","edit":"बदलें","remove":"हटाएँ","manyOk":"{n} प्लेलिस्ट आपके टीवी में जुड़ गईं। आनंद लें!"},"ja":{"sendMany":"{n} 件のプレイリストをテレビに送信","edit":"編集","remove":"削除","manyOk":"{n} 件のプレイリストをテレビに追加しました。お楽しみください！"},"ko":{"sendMany":"재생목록 {n}개를 TV로 보내기","edit":"편집","remove":"제거","manyOk":"재생목록 {n}개가 TV에 추가되었습니다. 즐겁게 시청하세요!"},"he":{"sendMany":"שליחת {n} פלייליסטים לטלוויזיה","edit":"עריכה","remove":"הסרה","manyOk":"{n} פלייליסטים נוספו לטלוויזיה שלך. צפייה מהנה!"},"ar":{"sendMany":"إرسال {n} من قوائم التشغيل إلى التلفاز","edit":"تعديل","remove":"إزالة","manyOk":"تمت إضافة {n} من قوائم التشغيل إلى تلفازك. مشاهدة ممتعة!"},"zh":{"sendMany":"发送 {n} 个播放列表到电视","edit":"编辑","remove":"移除","manyOk":"已将 {n} 个播放列表添加到您的电视。祝您观看愉快！"},"tr":{"sendMany":"{n} listeyi TV’ye gönder","edit":"Düzenle","remove":"Kaldır","manyOk":"{n} liste TV’nize eklendi. İyi seyirler!"},"fi":{"sendMany":"Lähetä {n} soittolistaa TV:hen","edit":"Muokkaa","remove":"Poista","manyOk":"{n} soittolistaa lisättiin televisioosi. Mukavia katseluhetkiä!"},"vi":{"sendMany":"Gửi {n} danh sách phát đến TV","edit":"Sửa","remove":"Xóa","manyOk":"Đã thêm {n} danh sách phát vào TV của bạn. Xem vui vẻ!"},"nl":{"sendMany":"{n} playlists naar tv sturen","edit":"Bewerken","remove":"Verwijderen","manyOk":"{n} playlists zijn aan je tv toegevoegd. Veel kijkplezier!"},"ro":{"sendMany":"Trimite {n} playlisturi la TV","edit":"Editează","remove":"Elimină","manyOk":"{n} playlisturi au fost adăugate pe televizor. Vizionare plăcută!"},"el":{"sendMany":"Αποστολή {n} λιστών στην TV","edit":"Επεξεργασία","remove":"Αφαίρεση","manyOk":"Προστέθηκαν {n} λίστες στην τηλεόρασή σας. Καλή διασκέδαση!"},"uk":{"sendMany":"Надіслати плейлисти на ТБ ({n})","edit":"Змінити","remove":"Видалити","manyOk":"Плейлистів додано на ваш телевізор: {n}. Приємного перегляду!"},"sv":{"sendMany":"Skicka {n} spellistor till TV:n","edit":"Redigera","remove":"Ta bort","manyOk":"{n} spellistor har lagts till på din TV. Mycket nöje!"},"cs":{"sendMany":"Odeslat playlisty do TV ({n})","edit":"Upravit","remove":"Odebrat","manyOk":"Počet playlistů přidaných do televize: {n}. Příjemnou zábavu!"},"fa":{"sendMany":"ارسال {n} فهرست پخش به تلویزیون","edit":"ویرایش","remove":"حذف","manyOk":"{n} فهرست پخش به تلویزیون شما اضافه شد. لذت ببرید!"},"id":{"sendMany":"Kirim {n} playlist ke TV","edit":"Edit","remove":"Hapus","manyOk":"{n} playlist telah ditambahkan ke TV Anda. Selamat menikmati!"}};
+  for (var nw in MANYW) if (LANG[nw]) for (var nk in MANYW[nw]) LANG[nw][nk] = MANYW[nw][nk];
   for (var mo in MAGOLD) if (MAGW[mo]) MAGW[mo].magOld = MAGOLD[mo];
   for (var mc in MAGW) if (LANG[mc]) for (var mk in MAGW[mc]) LANG[mc][mk] = MAGW[mc][mk];
   var langs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']);
@@ -455,6 +492,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var put = function (id, key) { $(id).textContent = WORDS[key]; };
   put('t-title', 'title'); put('t-url', 'url'); put('t-epg', 'epg'); put('t-epg2', 'epg'); put('t-opt3', 'optional');
+  put('t-opt4', 'optional'); put('t-uaauto', 'uaAuto'); put('t-uaweb', 'uaWeb'); put('t-uaown', 'uaOwn');
   put('t-opt1', 'optional'); put('t-opt2', 'optional'); put('t-host', 'host'); put('t-user', 'user');
   put('t-pass', 'pass'); put('t-name', 'name'); put('send', 'send'); put('t-dead', 'dead');
   put('t-file', 'plFile');
@@ -534,8 +572,13 @@
 
   /* What both ways of sending a backup on need: another television's code
      (#x=) and the Backup tab (#r=). */
-  function isBackup(o) { return !!o && o.v === 1 && o.kind === 'backup' && Array.isArray(o.profiles) && o.profiles.length > 0; }
-  function backupNames(o) { return (o.profiles || []).map(function (p) { return p && p.name; }).filter(Boolean).join(', '); }
+  function isBackup(o) {
+    return !!o && o.v === 1 && o.kind === 'backup' && Array.isArray(o.profiles) &&
+      (o.profiles.length > 0 || (Array.isArray(o.files) && o.files.length > 0));
+  }
+  function backupNames(o) {
+    return (o.profiles || []).concat(o.files || []).map(function (p) { return p && p.name; }).filter(Boolean).join(', ');
+  }
   /* One relay message holds about 4 KB: more than that goes in parts
      (splitParts, the TV's js/pair.js joins them), so nothing is left out —
      up to forty parts, past which it is refused. */
@@ -544,7 +587,7 @@
       if (body.length <= 4000) return [body];
       if (!joinsParts) {
         var lean = JSON.parse(JSON.stringify(obj));
-        (lean.profiles || []).forEach(function (p) { delete p.fav; delete p.num; });
+        (lean.profiles || []).forEach(function (p) { delete p.fav; delete p.fi; delete p.num; });
         return lock(lean, key, 'aquaplay2').then(function (b2) {
           if (b2.length > 4000) throw new Error(WORDS.fileTooBig);
           return [b2];
@@ -562,14 +605,147 @@
     });
   }
 
-  /* localStorage: what a first television sent, held here for the short walk
-     to the second one. Nothing else on this page is kept anywhere. */
-  var HOLD_KEY = 'aquaplayBackupHold';
+  /* M3U file playlist attachments inside backups (Plan B, aquaplay4): locked
+     under the same key on the same topic, gzipped where this browser can. */
+  var FILE_BACKUP_LABEL = 'aquaplay4', FILE_BACKUP_MAX = 15 * 1024 * 1024;
+  function gzipAny(bytes) {
+    if (typeof CompressionStream === 'undefined') return Promise.resolve({ bytes: bytes, gz: false });
+    try {
+      return new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()
+        .then(function (b) { var u = new Uint8Array(b); return u.length < bytes.length ? { bytes: u, gz: true } : { bytes: bytes, gz: false }; },
+              function () { return { bytes: bytes, gz: false }; });
+    } catch (e) { return Promise.resolve({ bytes: bytes, gz: false }); }
+  }
+  function gunzipAny(bytes) {
+    if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('no gunzip'));
+    return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+      .then(function (b) { return new Uint8Array(b); });
+  }
+  function unlockBackupFile(ab, keyText) {
+    var bytes = new Uint8Array(ab), subtle = window.crypto && window.crypto.subtle;
+    if (!subtle || bytes.length < 29) return Promise.reject(new Error('short'));
+    return subtle.importKey('raw', unb64url(keyText), { name: 'AES-GCM' }, false, ['decrypt']).then(function (key) {
+      return subtle.decrypt({ name: 'AES-GCM', iv: bytes.subarray(0, 12), additionalData: new TextEncoder().encode(FILE_BACKUP_LABEL) }, key, bytes.subarray(12));
+    }).then(function (plain) {
+      var u = new Uint8Array(plain), nl = -1;
+      for (var i = 0; i < u.length && i < 4096; i++) if (u[i] === 10) { nl = i; break; }
+      if (nl < 0) throw new Error('no header');
+      var meta = JSON.parse(new TextDecoder().decode(u.subarray(0, nl)));
+      var body = u.subarray(nl + 1);
+      var finish = function (b) { meta.text = new TextDecoder().decode(b); return meta; };
+      return meta && meta.gz ? gunzipAny(body).then(finish) : finish(body);
+    });
+  }
+  function lockBackupFile(ref, text, keyText) {
+    var subtle = window.crypto && window.crypto.subtle;
+    if (!subtle) return Promise.reject(new Error(WORDS.relayFail));
+    var raw = new TextEncoder().encode(String(text || ''));
+    return gzipAny(raw).then(function (out) {
+      var head = new TextEncoder().encode(JSON.stringify({ v: 1, type: 'backup-file', ref: ref, gz: !!out.gz }) + '\n');
+      var plain = new Uint8Array(head.length + out.bytes.length);
+      plain.set(head, 0); plain.set(out.bytes, head.length);
+      var iv = window.crypto.getRandomValues(new Uint8Array(12));
+      return subtle.importKey('raw', unb64url(keyText), { name: 'AES-GCM' }, false, ['encrypt']).then(function (key) {
+        return subtle.encrypt({ name: 'AES-GCM', iv: iv, additionalData: new TextEncoder().encode(FILE_BACKUP_LABEL) }, key, plain);
+      }).then(function (ct) {
+        var body = new Uint8Array(12 + ct.byteLength);
+        body.set(iv, 0); body.set(new Uint8Array(ct), 12);
+        if (body.length > FILE_BACKUP_MAX) throw new Error(WORDS.plFileBig);
+        return body;
+      });
+    });
+  }
+  function sendBackupFull(topic, keyText, obj, joinsParts, takesFiles) {
+    var clone = {}, k;
+    for (k in obj) if (Object.prototype.hasOwnProperty.call(obj, k)) clone[k] = obj[k];
+    var uploads = [];
+    if (Array.isArray(obj.files) && obj.files.length) {
+      if (takesFiles) {
+        clone.files = [];
+        obj.files.forEach(function (f, idx) {
+          if (!f || f.type !== 'm3u-file' || typeof f.text !== 'string' || !f.text) return;
+          var ref = (typeof f.ref === 'string' && /^[A-Za-z0-9_-]{1,24}$/.test(f.ref)) ? f.ref : ('f' + idx);
+          var meta = {}, fk;
+          for (fk in f) if (Object.prototype.hasOwnProperty.call(f, fk) && fk !== 'text') meta[fk] = f[fk];
+          meta.ref = ref;
+          clone.files.push(meta);
+          uploads.push({ ref: ref, text: f.text });
+        });
+        if (!clone.files.length) delete clone.files;
+      } else {
+        delete clone.files;
+        if (!clone.profiles || !clone.profiles.length) return Promise.reject(new Error(WORDS.bkOld));
+      }
+    }
+    var putNext = function (i) {
+      if (i >= uploads.length) return Promise.resolve({ ok: true });
+      return lockBackupFile(uploads[i].ref, uploads[i].text, keyText).then(function (body) {
+        return relaySend(topic, {
+          method: 'PUT', body: body, cache: 'no-store', referrerPolicy: 'no-referrer',
+          headers: { 'Filename': 'aquaplay.bin', 'Message': FILE_BACKUP_LABEL }
+        }).then(null, function () { throw new Error(WORDS.relayFail + ' (PHONE-NO-CONNECTION)'); });
+      }).then(function (r) {
+        if (!r.ok) throw new Error(WORDS.relayFail + ' (PHONE-RELAY-' + r.status + ')');
+        return putNext(i + 1);
+      });
+    };
+    return putNext(0).then(function () {
+      return lockBackup(clone, keyText, joinsParts);
+    }).then(function (bodies) {
+      return postAll(topic, bodies, 0).then(null, function () { throw new Error(WORDS.relayFail + ' (PHONE-NO-CONNECTION)'); });
+    }).then(function (r) {
+      if (!r.ok) throw new Error(WORDS.relayFail + ' (PHONE-RELAY-' + r.status + ')');
+      return r;
+    });
+  }
+
+  /* localStorage + IndexedDB: what a first television sent, held here for the
+     short walk to the second one. Small backups live in localStorage; larger
+     backups (with M3U file playlists) use IndexedDB so phones never hit the
+     5 MB localStorage quota. Nothing else on this page is kept anywhere. */
+  var HOLD_KEY = 'aquaplayBackupHold', HOLD_DB = 'aquaplayPairHold';
+  function holdDb() {
+    if (!window.indexedDB) return Promise.resolve(null);
+    return new Promise(function (res) {
+      try {
+        var req = window.indexedDB.open(HOLD_DB, 1);
+        req.onupgradeneeded = function () { req.result.createObjectStore('h'); };
+        req.onsuccess = function () { res(req.result); };
+        req.onerror = function () { res(null); };
+      } catch (e) { res(null); }
+    });
+  }
   function holdBackup(obj) {
-    try { localStorage.setItem(HOLD_KEY, JSON.stringify({ ts: Date.now(), backup: obj })); } catch (e) { /* private browsing, or storage is off: nothing to hold it in */ }
+    var rec = { ts: Date.now(), backup: obj }, json = '';
+    try { json = JSON.stringify(rec); } catch (e) { return; }
+    if (json.length < 2 * 1024 * 1024) {
+      try { localStorage.setItem(HOLD_KEY, json); return; } catch (e) {}
+    }
+    try { localStorage.setItem(HOLD_KEY, JSON.stringify({ ts: rec.ts, idb: true })); } catch (e) {}
+    holdDb().then(function (db) {
+      if (!db) return;
+      try { var tx = db.transaction('h', 'readwrite'); tx.objectStore('h').put(rec, 'latest'); } catch (e) {}
+    });
   }
   function heldBackup() {
     try { var v = JSON.parse(localStorage.getItem(HOLD_KEY) || 'null'); return (v && v.backup) ? v : null; } catch (e) { return null; }
+  }
+  function heldBackupAsync() {
+    var sync = heldBackup();
+    if (sync) return Promise.resolve(sync);
+    var ptr = null;
+    try { ptr = JSON.parse(localStorage.getItem(HOLD_KEY) || 'null'); } catch (e) {}
+    if (!(ptr && ptr.idb)) return Promise.resolve(null);
+    return holdDb().then(function (db) {
+      if (!db) return null;
+      return new Promise(function (res) {
+        try {
+          var req = db.transaction('h', 'readonly').objectStore('h').get('latest');
+          req.onsuccess = function () { var v = req.result; res(v && v.backup ? v : null); };
+          req.onerror = function () { res(null); };
+        } catch (e) { res(null); }
+      });
+    });
   }
 
   /* A backup kept on this phone: what a television sent, as a file with the
@@ -674,7 +850,8 @@
     (function fetchBackup(tries) {
       setB(WORDS.backupWaiting, 'wait');
       relayPoll(btopic, 'poll=1&since=all').then(function (events) {
-        var found = events.map(function (ev) { return ev.message; });
+        var found = events.filter(function (ev) { return !ev.attachment; }).map(function (ev) { return ev.message; });
+        var fileEvs = events.filter(function (ev) { return ev.attachment && ev.attachment.url && String(ev.message || '').indexOf(FILE_BACKUP_LABEL) === 0; });
         if (!found.length) {
           if (tries < 5) { setTimeout(function () { fetchBackup(tries + 1); }, 1500); return; }
           setB(WORDS.backupNotFound);
@@ -690,7 +867,33 @@
             else if (o.kind === 'backup') whole = o;
           });
           if (!whole) throw new Error('incomplete');
-          return whole;
+          if (!Array.isArray(whole.files) || !whole.files.length) return whole;
+          /* Fetch & unlock any referenced aquaplay4 file attachments (Worker
+             first, ntfy.sh mirror fallback; stops once every ref is in). */
+          var need = {}, needCount = 0, got = {};
+          whole.files.forEach(function (f) { if (f && f.ref && !f.text && !need[f.ref]) { need[f.ref] = 1; needCount++; } });
+          if (!needCount) return whole;
+          var fetchAtt = function (ai) {
+            if (Object.keys(got).length >= needCount || ai >= fileEvs.length) return Promise.resolve();
+            var u = fileEvs[ai].attachment.url;
+            return fetch(u, { cache: 'no-store', referrerPolicy: 'no-referrer' }).then(function (r) {
+              if (!r.ok) return null;
+              return r.arrayBuffer();
+            }).then(function (ab) {
+              if (!ab) return null;
+              return unlockBackupFile(ab, bkey).then(function (meta) {
+                if (meta && meta.type === 'backup-file' && meta.ref && need[meta.ref] && typeof meta.text === 'string') got[meta.ref] = meta.text;
+              }, function () {});
+            }, function () {}).then(function () { return fetchAtt(ai + 1); });
+          };
+          return fetchAtt(0).then(function () {
+            whole.files.forEach(function (f) { if (f && f.ref && got[f.ref]) f.text = got[f.ref]; });
+            if (Object.keys(got).length < needCount && tries < 5) throw new Error('incomplete');
+            whole.files = whole.files.filter(function (f) { return f && typeof f.text === 'string' && f.text.length > 0; });
+            if (!whole.files.length) delete whole.files;
+            if ((!whole.profiles || !whole.profiles.length) && (!whole.files || !whole.files.length)) throw new Error('incomplete');
+            return whole;
+          });
         }).then(function (obj) {
           holdBackup(obj);
           $('b-note').hidden = false; $('b-note').textContent = WORDS.backupNote;
@@ -721,6 +924,7 @@
      one message, as it always did: favourites and channel numbers left out
      when the whole is too big. */
   var joinsParts = /[#&]p=1(?:&|$)/.test(location.hash);
+  var xTakesFiles = /[#&]f=1(?:&|$)/.test(location.hash);
   if (restoreHash) {
     $('restore').hidden = false;
     $('t-title').textContent = WORDS.sendTitle;
@@ -758,15 +962,16 @@
       };
       fr.readAsText(file);
     };
-    if (!held) { rstatus.textContent = WORDS.sendNothing; offerScan('scanFirst'); }
-    else showHeld();
+    if (held) showHeld();
+    else heldBackupAsync().then(function (v) {
+      if (held) return;
+      if (v && isBackup(v.backup)) { held = v; showHeld(); }
+      else { rstatus.textContent = WORDS.sendNothing; offerScan('scanFirst'); }
+    });
     rbtn.onclick = function () {
       rbtn.disabled = true; rbtn.textContent = WORDS.sending;
       rstatus.textContent = ''; rstatus.className = 'msg';
-      lockBackup(held.backup, xkey, joinsParts).then(function (bodies) {
-        return postAll(xtopic, bodies, 0);
-      }).then(function (r) {
-        if (!r.ok) throw new Error(WORDS.relayFail);
+      sendBackupFull(xtopic, xkey, held.backup, joinsParts, xTakesFiles).then(function () {
         rstatus.textContent = WORDS.sent; rstatus.className = 'msg ok';
         rbtn.hidden = true;
       }, function (err) {
@@ -986,11 +1191,15 @@
   /* The Backup tab always too. A TV that takes a backup on this code says so
      (&k=1), or that restoring needs Premium there (&k=2); one from before
      says nothing, and would never hear it: the tab says what it needs. */
-  var bkFlag = (/[#&]k=([12])(?:&|$)/.exec(location.hash) || [])[1], bkObj = null;
+  var bkFlag = (/[#&]k=([12])(?:&|$)/.exec(location.hash) || [])[1], rTakesFiles = /[#&]f=1(?:&|$)/.test(location.hash), bkObj = null;
+  if (/[#&]k=0(?:&|$)/.test(location.hash)) $('tab-backup').hidden = true;   // the TV's Linked devices screen: playlists only
   put('tab-backup', 'bkTab'); put('bk-intro', 'bkIntro'); put('bk-btn', 'chooseFile'); put('bk-ask', 'sendConfirm');
   if (bkFlag !== '1') { $('bk-btn').hidden = true; $('bk-why').hidden = false; put('bk-why', bkFlag ? 'bkPremium' : 'bkOld'); }
   else if (heldBackup() && isBackup(heldBackup().backup)) showBackup(heldBackup().backup, '');
+  else heldBackupAsync().then(function (v) { if (!bkObj && v && isBackup(v.backup)) showBackup(v.backup, ''); });
   put('another', 'another');
+  $('plus').textContent = '+ ' + WORDS.another;
+  $('plus').hidden = !more;
   $('form').hidden = false;
   put('note', 'noteRelay');
   /* The key has done its job once it is in memory; the address bar and the
@@ -1005,10 +1214,14 @@
       $('f-' + x).hidden = t !== x;
     });
     $('name-row').hidden = t === 'backup';
+    $('ua-row').hidden = t === 'backup' || t === 'mag';
+    $('plus').hidden = !more || t === 'backup';
+    paintQueue();
     put('note', t === 'backup' ? 'bkNote' : 'noteRelay');
     $('form').classList.toggle('no-send', t === 'backup' && bkFlag !== '1');
     msg('');
   }
+  $('ua').onchange = function () { $('ua-own').hidden = this.value !== 'own'; if (this.value === 'own') $('ua-own').focus(); };
   $('tab-m3u').onclick = function () { setType('m3u'); };
   $('tab-xtream').onclick = function () { setType('xtream'); };
   $('tab-mag').onclick = function () { setType('mag'); };
@@ -1132,7 +1345,7 @@
     /* Not a box's own label: a provider's message says Username: and
        Password: too, and those are read as labels (labelled). Nor the Backup
        tab's name, a word a provider's message may have of its own. */
-    var LABEL_KEYS = { url: 1, epg: 1, host: 1, user: 1, pass: 1, portal: 1, mac: 1, bkTab: 1 };
+    var LABEL_KEYS = { url: 1, epg: 1, host: 1, user: 1, pass: 1, portal: 1, mac: 1, bkTab: 1, edit: 1, remove: 1 };
     var add = function (o) {
       for (var k in o) {
         var v = o[k];
@@ -1196,6 +1409,25 @@
     }
     return { value: list.join(' ') };
   }
+  /* Several addresses pasted into the playlist's box, one to a line and
+     nothing else: each its own playlist, the last one left in the box. A
+     message with words in it, or with a guide's address, is one playlist's
+     (cleanPaste). */
+  function manyPasted(raw) {
+    var list = lines(pageWordsOut(raw)), seen = {};
+    if (!list.length || !list.every(function (l) { return whole(l) && !/xmltv|epg|\.xml/i.test(l); })) return false;
+    list = list.filter(function (l) { if (seen[l]) return false; seen[l] = 1; return true; });
+    if (list.length < 2) return false;
+    if (val('m-url')) { var now = payload(); if (!now.error) queue.push(now); }
+    list.forEach(function (l, i) {
+      var f = /\/([^\/?#]+)\.m3u8?$/i.exec(l), name = '';
+      try { name = f ? decodeURIComponent(f[1]) : ''; } catch (e) {}
+      if (i < list.length - 1) queue.push({ v: 1, type: 'm3u', name: name, url: l, epg: '' });
+      else fill({ type: 'm3u', name: name, url: l });
+    });
+    paintQueue();
+    return true;
+  }
   /* The cleaned text goes in where the paste was, and the rest of the box
      stays as it was. */
   function putIn(box, id, out, before, a, b) {
@@ -1227,6 +1459,12 @@
       var raw = '';
       try { raw = (data && data.getData) ? (data.getData('text/plain') || data.getData('text')) : ''; } catch (e) {}
       if (!raw) return;                     // nothing to read: the input check below has it
+      if (id === 'm-url' && more && manyPasted(raw)) {
+        try { ev.preventDefault(); } catch (e) {}
+        last = box.value;
+        mine = { value: box.value, at: Date.now() };
+        return;
+      }
       var before = box.value, a = null, b = null;
       try { a = box.selectionStart; b = box.selectionEnd; } catch (e) {}
       try { ev.preventDefault(); } catch (e) {}
@@ -1281,6 +1519,12 @@
     return !/^https?:\/\//i.test(v) && /^[a-z0-9.\-]+\.[a-z]{2,}(:\d{1,5})?([\/?#]\S*)?$/i.test(v) ? 'http://' + v : v;
   }
   function whole(url) { return /^https?:\/\/[^\s\/?#]+[^\s]*$/i.test(url); }
+  /* Only one chosen is sent: Automatic is what no word of it means. */
+  function withUa(p) {
+    var ua = $('ua').value === 'own' ? val('ua-own') : $('ua').value;
+    if (ua) p.ua = ua;
+    return p;
+  }
   function payload() {
     var name = val('name');
     if (type === 'backup') return bkObj ? { backup: bkObj } : { error: WORDS.chooseFile };
@@ -1288,13 +1532,13 @@
       var url = withScheme(address('m-url', true)), epg = withScheme(address('m-epg'));
       /* A file chosen, and no address typed: the file. */
       var file = $('m-file').files && $('m-file').files[0];
-      if (!url && file) return { file: file, name: name };
+      if (!url && file) return withUa({ file: file, name: name });
       if (!url) return { error: WORDS.needUrl };
       /* No address in it at all: said kindly, nothing sent. A guide address
          that is not one is left out, as the TV would. */
       if (!whole(url)) return { error: WORDS.urlNone };
       if (epg && !whole(epg)) epg = '';
-      return { v: 1, type: 'm3u', name: name, url: url, epg: epg };
+      return withUa({ v: 1, type: 'm3u', name: name, url: url, epg: epg });
     }
     if (type === 'mag') {
       var portal = address('g-portal'), hex = val('g-mac').replace(/[^0-9a-fA-F]/g, '').toUpperCase();
@@ -1312,7 +1556,7 @@
     if (xepg && !whole(xepg)) xepg = '';
     var xo = { v: 1, type: 'xtream', name: name, host: host, user: user, pass: pass };
     if (xepg) xo.epg = xepg;
-    return xo;
+    return withUa(xo);
   }
 
   /* b64url, unb64url and lock are defined once, above, and used by every flow
@@ -1329,13 +1573,10 @@
   }
 
   /* A backup, under its own label, in parts when one message is too small:
-     every TV that takes one here (&k=1) joins them. */
+     every TV that takes one here (&k=1) joins them, and one with &f=1 also
+     takes M3U file playlist attachments (Plan B, aquaplay4). */
   function sendBackup(obj) {
-    return lockBackup(obj, relay[2], true).then(function (bodies) {
-      return postAll(relay[1], bodies, 0).then(null, function () { throw new Error(WORDS.relayFail + ' (PHONE-NO-CONNECTION)'); });
-    }).then(function (r) {
-      if (!r.ok) throw new Error(WORDS.relayFail + ' (PHONE-RELAY-' + r.status + ')');
-    });
+    return sendBackupFull(relay[1], relay[2], obj, true, rTakesFiles);
   }
 
   /* A playlist's file, which is too big for a relay message (4096 bytes):
@@ -1369,7 +1610,7 @@
       if (!countChannels(raw)) throw tookBackup(raw, p.file.name) ? { moved: true } : new Error(WORDS.plFileNot);
       return pack(raw).then(function (gz) {
         var body = gz || raw;
-        var head = new TextEncoder().encode(JSON.stringify({ v: 1, type: 'm3u-file', name: p.name || p.file.name || 'playlist.m3u', gz: !!gz }) + '\n');
+        var head = new TextEncoder().encode(JSON.stringify({ v: 1, type: 'm3u-file', name: p.name || p.file.name || 'playlist.m3u', gz: !!gz, ua: p.ua }) + '\n');
         var plain = new Uint8Array(head.length + body.length);
         plain.set(head, 0); plain.set(body, head.length);
         var iv = window.crypto.getRandomValues(new Uint8Array(12));
@@ -1399,6 +1640,108 @@
       note.hidden = false;
     }, function () { note.hidden = true; });
   };
+
+  /* ---- several playlists, one Send (22 Dec 2026) ----
+     Add another playlist puts what is in the boxes on a list and empties
+     them; Send sends the list and the boxes one after another, each once
+     the TV has answered about the one before (setup.js, addMore), so any TV
+     that keeps listening (&m=1) takes them. One that fails stays on the
+     list with the TV's reason, and Send tries what is left. */
+  var queue = [], sending = false;
+  function blank() {
+    if (type === 'backup') return !bkObj;
+    var ids = { m3u: ['m-url'], xtream: ['x-host', 'x-user', 'x-pass'], mag: ['g-portal', 'g-mac'] }[type];
+    return !ids.some(val) && !(type === 'm3u' && $('m-file').files && $('m-file').files[0]);
+  }
+  function fill(p) {
+    ['name', 'm-url', 'm-epg', 'x-host', 'x-user', 'x-pass', 'x-epg', 'g-portal', 'g-mac'].forEach(function (id) { $(id).value = ''; });
+    $('m-file').value = ''; $('file-note').hidden = true;
+    var ua = (p && p.ua) || '', own = !!ua && ua !== 'vlc' && ua !== 'browser';
+    $('ua').value = own ? 'own' : ua; $('ua-own').value = own ? ua : ''; $('ua-own').hidden = !own;
+    if (!p) return;
+    setType(p.type === 'stalker' ? 'mag' : p.type);
+    $('name').value = p.name || '';
+    if (p.type === 'xtream') { $('x-host').value = p.host; $('x-user').value = p.user; $('x-pass').value = p.pass; $('x-epg').value = p.epg || ''; }
+    else if (p.type === 'stalker') { $('g-portal').value = p.portal; $('g-mac').value = p.mac; }
+    else { $('m-url').value = p.url; $('m-epg').value = p.epg || ''; }
+  }
+  function whereOf(p) { return p.file ? p.file.name : String(p.url || p.host || p.portal || '').replace(/^https?:\/\//i, '').replace(/[\/?#].*$/, ''); }
+  function paintQueue() {
+    var ul = $('queue');
+    ul.hidden = !queue.length || type === 'backup';
+    while (ul.firstChild) ul.removeChild(ul.firstChild);
+    queue.forEach(function (p) {
+      var li = document.createElement('li'), add = function (tag, text, run) {
+        var e = document.createElement(tag); e.textContent = text;
+        if (run) { e.type = 'button'; e.disabled = sending; e.onclick = run; }
+        li.appendChild(e); return e;
+      };
+      add('b', p.name || whereOf(p));
+      var out = function () { queue.splice(queue.indexOf(p), 1); };
+      /* A file cannot be put back in its box: removed, and chosen again. */
+      if (!p.file) add('button', WORDS.edit, function () {
+        if (!blank()) { var now = payload(); if (now.error) { refuse(now.error); return; } queue.push(now); }
+        out(); fill(p); paintQueue();
+      });
+      add('button', WORDS.remove, function () { out(); paintQueue(); });
+      var line = p.said || (p.name ? whereOf(p) : '');
+      if (line) add('small', line).className = p.bad ? 'bad' : '';
+      ul.appendChild(li);
+    });
+    var n = queue.length + (blank() ? 0 : 1);
+    if (!sending) $('send').textContent = queue.length && n > 1 && type !== 'backup' ? WORDS.sendMany.replace('{n}', n) : WORDS.send;
+  }
+  function refuse(text) {
+    msg(text);
+    var box = [].filter.call($('form').querySelectorAll('input[type=url],input[type=text]'), function (i) { return i.offsetParent && i.id !== 'name' && !/epg|ua-own/.test(i.id); });
+    box = box.filter(function (i) { return !i.value; })[0] || box[0];
+    if (box) { box.setAttribute('aria-invalid', 'true'); box.focus(); }
+    setTimeout(function () { $('msg').scrollIntoView({ block: 'center' }); }, 350);
+  }
+  $('plus').onclick = function () {
+    var p = payload();
+    if (p.error) { refuse(p.error); return; }
+    queue.push(p); fill(null); msg(''); paintQueue();
+    $('queue').scrollIntoView({ block: 'nearest' });
+  };
+  function sendQueue() {
+    sending = true;
+    $('plus').disabled = $('send').disabled = true;
+    put('send', 'sending'); msg(''); $('tv-answer').hidden = true; $('tab-backup').hidden = true;
+    var todo = queue.slice(), ok = 0, okName = '';
+    todo.forEach(function (p) { p.said = ''; p.bad = false; });
+    var end = function (text) {
+      sending = false;
+      $('plus').disabled = $('send').disabled = false;
+      paintQueue();
+      if (queue.length) { msg(text || (ok ? WORDS.manyOk.replace('{n}', ok) : WORDS.tvFail), !text && ok > 0); return; }
+      put('send', 'send'); $('send').hidden = true; $('another').hidden = false;
+      msg(ok > 1 ? WORDS.manyOk.replace('{n}', ok) : WORDS.tvOk.replace('{name}', okName), true);
+      $('form').classList.add('done');
+    };
+    var step = function () {
+      var p = todo.shift();
+      if (!p) { end(); return; }
+      var since = Math.floor(Date.now() / 1000) - 5;
+      p.said = WORDS.sending; paintQueue();
+      (p.file ? sendFile(p) : send(p)).then(function () {
+        p.said = WORDS.waitTv; paintQueue();
+        listenForTv(since, function (o) {
+          if (!o) { p.said = WORDS.sent; end(WORDS.sent); return; }      // no answer in two minutes: nothing more is sent
+          if (o.ok) { ok++; okName = o.name || ''; queue.splice(queue.indexOf(p), 1); }
+          else { p.said = o.what || o.title || WORDS.tvFail; p.bad = true; }
+          paintQueue();
+          step();
+        });
+      }, function (err) {
+        p.said = (err && err.message) || WORDS.plFileNot; p.bad = true;
+        /* A file that is no playlist is its own fault; a relay that cannot
+           be reached is every one's. */
+        if (p.file && !/PHONE-/.test(p.said)) step(); else end(p.said);
+      });
+    };
+    step();
+  }
 
   /* How it went, from the TV (js/views/setup.js, js/pair.js): it answers on
      the same address, locked with the same key under a word of its own,
@@ -1432,11 +1775,13 @@
   /* Every answer already shown, across sends: the next playlist's listening
      starts a few seconds back and would hear the last one's answer again. */
   var heard = {};
-  function listenForTv(since) {
+  /* heardFn: the answer goes to it (sendQueue), null when none came. */
+  function listenForTv(since, heardFn) {
     var seen = heard, tries = 0, done = false;
     var look = function () {
       if (done) return;
-      if (++tries > 40) { msg(WORDS.sent, true); $('form').classList.add('done'); return; }
+      if (++tries > 40 && heardFn) { done = true; heardFn(null); return; }
+      if (tries > 40) { msg(WORDS.sent, true); $('form').classList.add('done'); return; }
       relayPoll(relay[1], 'poll=1&since=' + since).then(function (events) {
         events.forEach(function (ev) {
           if (!ev.message || seen[ev.message]) return;
@@ -1444,7 +1789,7 @@
           unlock(ev.message, relay[2], REPLY_LABEL).then(function (o) {
             if (done || !o || typeof o !== 'object') return;
             done = true;
-            answer(o);
+            (heardFn || answer)(o);
           }, function () { /* the playlist this page sent, or not ours */ });
         });
       }, function () {}).then(function () { if (!done) setTimeout(look, 3000); });
@@ -1453,25 +1798,20 @@
   }
 
   $('another').onclick = function () {
-    ['name', 'm-url', 'm-epg', 'x-host', 'x-user', 'x-pass', 'x-epg'].forEach(function (id) { $(id).value = ''; });
-    $('m-file').value = ''; $('file-note').hidden = true;
+    fill(null);
     $('another').hidden = true; $('tv-answer').hidden = true;
     $('send').disabled = false; $('send').hidden = false; $('form').classList.remove('done'); put('send', 'send'); msg('');
     window.scrollTo(0, 0);
   };
 
-  $('form').oninput = function (ev) { ev.target.removeAttribute('aria-invalid'); };
+  $('form').oninput = function (ev) { ev.target.removeAttribute('aria-invalid'); if (queue.length && !sending) paintQueue(); };
   $('form').onsubmit = function (ev) {
     ev.preventDefault();
+    if (sending) return false;
+    if (queue.length && type !== 'backup' && blank()) { sendQueue(); return false; }
     var p = payload();
-    if (p.error) {
-      msg(p.error);
-      var box = [].filter.call($('form').querySelectorAll('input[type=url],input[type=text]'), function (i) { return i.offsetParent && i.id !== 'name' && !/epg/.test(i.id); });
-      box = box.filter(function (i) { return !i.value; })[0] || box[0];
-      if (box) { box.setAttribute('aria-invalid', 'true'); box.focus(); }
-      setTimeout(function () { $('msg').scrollIntoView({ block: 'center' }); }, 350);
-      return false;
-    }
+    if (p.error) { refuse(p.error); return false; }
+    if (queue.length && !p.backup) { queue.push(p); fill(null); sendQueue(); return false; }
     $('send').disabled = true;
     put('send', 'sending');
     msg('');
