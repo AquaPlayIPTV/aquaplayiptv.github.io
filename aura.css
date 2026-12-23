@@ -495,7 +495,6 @@ main { overflow-x: clip; } /* the free glows end at the screen edge, never widen
 .card.col p:not(.facts) { margin-bottom: 20px; }
 .where strong { font-weight: 700; color: #fff; }
 @media (max-width: 767px) { .hero .badge { width: 100%; } }
-/* The Downloader code is a link like the store badges: it opens the code's own page at aftv.news, which shows the APK it points to. */
 /* Between phone and desktop: two and two, not three and one. */
 @media (min-width: 768px) and (max-width: 999px) { .get .badges { max-width: 480px; margin-inline: auto; } }
 /* The questions get the same thin line above them as every other section. */
