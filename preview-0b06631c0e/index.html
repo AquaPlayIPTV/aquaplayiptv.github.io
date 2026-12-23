@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Private page</title>
+<style>body{margin:0;background:#0a0e15;color:#a9b4c2;font:16px/1.5 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;text-align:center}</style></head>
+<body><p id="say">Loading&hellip;</p>
+<script>
+(async function () {
+  var say = document.getElementById('say');
+  try {
+    var k = location.hash.slice(1); if (k.length !== 22) k = sessionStorage.getItem('k') || '';
+    var raw = Uint8Array.from(atob(k.replace(/-/g, '+').replace(/_/g, '/')), function (c) { return c.charCodeAt(0); });
+    var key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+    var box = new Uint8Array(await (await fetch('page.bin', { cache: 'no-cache' })).arrayBuffer());
+    var all = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: box.subarray(0, 12) }, key, box.subarray(12)));
+    sessionStorage.setItem('k', k);
+    var n = new DataView(all.buffer).getUint32(0), text = new TextDecoder(), at = 4 + n, got = {};
+    JSON.parse(text.decode(all.subarray(4, at))).forEach(function (p) { got[p[0]] = { t: p[1], b: all.subarray(at, at + p[2]) }; at += p[2]; });
+    var url = function (name, body) { return URL.createObjectURL(new Blob([body || got[name].b], { type: got[name].t })); };
+    var mine = Object.keys(got).filter(function (x) { return x.indexOf('img/') === 0; }).map(function (x) { return [x, url(x)]; });
+    var fix = function (s) { mine.forEach(function (m) { s = s.split(m[0]).join(m[1]); }); return s.replace(/(^|[^\w\/.-])(img|fonts)\//g, '$1/$2/'); };
+    var page = fix(text.decode(got.html.b))
+      .replace(/(href|src)="(?!https?:|#|\/|blob:|data:|mailto:)/g, '$1="/')
+      .replace(/<link[^>]*href="\/aura\.css[^"]*"[^>]*>/, function () { return '<style>' + fix(text.decode(got.css.b)) + '</style>'; })
+      .replace(/src="\/site\.js[^"]*"/, function () { return 'src="' + url('js', fix(text.decode(got.js.b))) + '"'; })
+      .replace('<head>', '<head><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">')
+      /* links inside the page scroll without touching the address, so the key stays in it */
+      .replace('</body>', '<scr' + 'ipt>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest(\'a[href^="#"]\');if(!a)return;e.preventDefault();var t=document.getElementById(a.getAttribute("href").slice(1));if(t)t.scrollIntoView();else scrollTo(0,0)})</scr' + 'ipt></body>');
+    document.open(); document.write(page); document.close();
+  } catch (e) { say.textContent = 'This page needs its full private link.'; }
+})();
+</script></body></html>
