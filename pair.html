@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05070b">
 <meta name="referrer" content="no-referrer">
 <!-- An empty icon, so a browser does not go asking for /favicon.ico. -->
 <link rel="icon" href="data:,">
@@ -26,126 +27,181 @@
      by, a third party. The same file is
      app/pair.html and docs/pair.html; test-units.js fails if they differ. -->
 <style>
-  :root{ color-scheme:dark; }
+  /* One dark page, thin and quiet (Dolev, 23 Dec 2026): the glass is the row
+     of choices and Send, and nothing else on it is lit. */
+  :root{ color-scheme:dark; --bg:#05070b; --row:rgba(255,255,255,.045); --rim:inset 0 0 0 .75px rgba(255,255,255,.06); --edge:rgba(160,182,216,.46);
+    --ink:#f3f6fa; --dim:#a9b4c4; --red:#ff9ca6; --green:#6fe0a0;
+    --glow:radial-gradient(60% 400px at 50% -110px, rgba(52,120,255,.3), transparent 75%), radial-gradient(40% 300px at 90% -60px, rgba(20,184,210,.14), transparent 75%); }
   *{ box-sizing:border-box; }
+  html{ -webkit-tap-highlight-color:transparent; -webkit-text-size-adjust:100%; background:var(--bg); scroll-padding-bottom:110px; } /* a box tapped comes to rest above Send, not behind it */
   body{
-    margin:0; min-height:100vh; padding:28px 20px 40px;
-    font:16px/1.5 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    color:#f4f4f5; background:#0a0e15;
-    background-image:radial-gradient(60% 420px at 50% -80px, rgba(52,120,255,.46), transparent 70%), radial-gradient(40% 320px at 90% -40px, rgba(20,184,210,.26), transparent 70%);
-    background-repeat:no-repeat;
+    margin:0; padding:20px 20px 0; font:16px/1.5 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color:var(--ink); background-color:var(--bg); background-image:var(--glow); background-repeat:no-repeat;
+    /* The page's own words cannot be selected, only what is typed or pasted
+       and the details to send on (B9: a copy ran on from a box into the
+       labels and the note under it, and every paste brought them back). */
+    -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
   }
-  main{ max-width:480px; margin:0 auto; }
-  /* The wordmark, centred over a centred heading, the way the television's
-     own setup screen stands. 540x180 behind a 240x80 box: sharp on a phone's
-     screen, and a WebP so the page carries it for under 40 KB. */
-  .logo{ display:block; width:240px; height:80px; margin:4px auto 18px; }
-  h1{ font-size:28px; line-height:1.15; margin:0 0 8px; text-align:center; font-weight:700; letter-spacing:-.03em; color:#fff; }
-  .sub{ color:#aab3c2; margin:0 0 22px; text-align:center; }
-  #form{ margin-top:22px; }
-  .tabs{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; margin-bottom:18px; }
-  .tabs button{
-    padding:9px 4px; border-radius:14px; font-size:15px; line-height:1.25; font:inherit; font-weight:600;
-    color:#c9d1dd; background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.01)); border:1px solid rgba(120,160,235,.17);
-  }
-  .tabs button[aria-selected="false"]{ color:#9aa5b5; }
-  .tabs button[aria-selected="true"]{ color:#fff; border-color:#4c8dff; background:linear-gradient(180deg, rgba(76,141,255,.38), rgba(76,141,255,.12)); box-shadow:inset 0 1px 0 rgba(255,255,255,.2); }
-  label{ display:block; margin:0 0 14px; }
-  label > span{ display:block; font-size:14px; color:#aab3c2; margin:0 0 6px; }
-  label em{ font-style:normal; color:#8d97a8; }
-  /* The page's own words cannot be selected, only what is typed or pasted
-     and the details to send on (B9: a copy ran on from a box into the
-     labels and the note under it, and every paste brought them back). */
-  body{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
   input, textarea, .det{ -webkit-user-select:text; user-select:text; -webkit-touch-callout:default; }
-  input, select{
-    width:100%; padding:13px 14px; border-radius:12px; font:inherit; font-size:16px;
-    color:#fff; background:rgba(10,14,21,.7); border:1px solid rgba(120,160,235,.17);
-  }
-  select option{ color:#fff; background:#141b27; }
-  #ua-row{ margin-bottom:14px; }
-  #ua-row label{ margin-bottom:0; }
-  #ua-own{ margin-top:8px; }
-  /* Hebrew and Arabic: the page right to left, an address or a login as typed. */
-  html[dir=rtl] input{ direction:ltr; text-align:left; }
-  input:focus, select:focus{ outline:none; border-color:#4c8dff; box-shadow:0 0 0 3px rgba(76,141,255,.35); }
-  .file-pick input{ padding:10px 12px; font-size:15px; color:#c9d1dd; }
-  .file-note{ margin:-6px 0 14px; color:#6fe0a0; }
-  .send{
-    width:100%; margin-top:8px; padding:15px; border:0; border-radius:99px;
-    font:inherit; font-size:17px; font-weight:700; color:#fff;
-    background:linear-gradient(118deg, #6aa3ff, #4c8dff 46%, #3a64e8); box-shadow:0 10px 24px -12px rgba(20,60,160,.9);
-  }
-  .send:disabled{ opacity:.55; }
-  .send.another{ margin-top:12px; background:rgba(255,255,255,.03); border:1px solid rgba(120,160,235,.32); color:#f4f4f5; }
-  /* Playlists waiting to go together (Add another playlist, before Send). */
-  #queue{ list-style:none; margin:0 0 18px; padding:0; }
-  #queue li{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin:0 0 8px; padding:12px 14px; border-radius:14px; border:1px solid rgba(120,160,235,.25); background:rgba(255,255,255,.04); }
-  #queue b{ flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  #queue button{ min-height:44px; padding:0 8px; border:0; background:none; font:inherit; font-size:15px; color:#9fc1ff; }
-  #queue small{ flex:1 0 100%; font-size:14px; line-height:1.4; color:#aab3c2; overflow-wrap:anywhere; }
-  #queue .bad{ color:#ff8a95; }
-  #plus{ margin-bottom:16px; }
-  .msg{ min-height:24px; margin:16px 0 0; color:#ff8a95; }
-  .msg.ok{ color:#6fe0a0; }
+  main{ display:flex; flex-direction:column; max-width:440px; min-height:calc(100vh - 20px); min-height:calc(100dvh - 20px); margin:0 auto; }
+  [hidden]{ display:none !important; }
+  button, label, select{ touch-action:manipulation; }
+  button{ font:inherit; }
+  button:focus-visible{ outline:2px solid #fff; outline-offset:2px; }
+  .file-pick:focus-within > span{ outline:2px solid #fff; outline-offset:2px; }
+  /* The wordmark: 540x180 behind a 240x80 box, sharp on a phone's screen,
+     and a WebP so the page carries it for under 40 KB. */
+  .logo{ display:block; width:240px; height:80px; margin:0 auto 14px; }
+  h1{ margin:0; font-size:24px; line-height:1.2; font-weight:560; letter-spacing:-.018em; text-align:center; text-wrap:balance; }
+
+  /* ---- each step's own block, and the words in it ---- */
+  .card{ margin-top:18px; padding-bottom:24px; }
+  .sub{ margin:0 0 16px; color:#c5cedb; }
+  .card > .sub, .card:not(#form) > .msg, .card:not(#form) > .note{ text-align:center; }
+  .note{ margin:14px 4px 0; font-size:15px; line-height:1.45; color:var(--dim); }
+  .msg{ margin:0; color:var(--red); }
+  .msg:not(:empty){ margin:14px 4px 0; }
+  .msg.ok{ color:var(--green); }
+  .msg.wait{ color:#c5cedb; }
+  #dead, #scan-msg{ text-align:center; }
   .a-log{ list-style:none; margin:6px 0 0; padding:0; }
-  .a-log li{ margin:4px 0; }
-  .msg.wait{ color:#aab3c2; }
-  /* The TV's answer when it could not connect: what happened, what to try,
-     and the details for support, for a screenshot. */
-  .tv-answer{ margin:16px 0 0; padding:16px; border-radius:12px; background:#121821; border:1px solid #3a2530; }
-  .tv-answer h2{ margin:0 0 8px; font-size:17px; color:#ff8a95; }
-  .tv-answer p{ margin:0 0 10px; }
-  .tv-answer ul{ margin:0 0 12px; padding-left:20px; }
-  .tv-answer li{ margin:0 0 6px; }
-  .tv-answer .det{ margin-top:10px; padding:10px 12px; border-radius:8px; background:#11151d; font-size:12px; line-height:1.5; color:#aab3c2; word-wrap:break-word; }
-  .tv-answer .det b{ display:block; margin-bottom:4px; color:#c8cfdb; }
-  .tv-answer .det span{ display:block; }
-  .note{ margin-top:26px; font-size:13px; color:#8d97a8; }
-  .plist{ margin:0 0 18px; padding:13px 14px; border-radius:12px; background:rgba(255,255,255,.06); color:#e9edf4; font-size:15px; line-height:1.5; }
-  /* The Backup tab: what is about to be sent, or why this TV takes none. */
-  .plist b{ display:block; margin-bottom:4px; color:#fff; }
-  .plist small{ display:block; margin-top:6px; font-size:13px; color:#8d97a8; word-break:break-all; }
-  .plist.warm{ margin:16px 0 0; color:#ffdca3; background:rgba(255,194,76,.1); border:1px solid rgba(255,194,76,.38); }
-  #f-backup{ margin-bottom:18px; }
-  #bk-intro{ margin:0; }
+  .plist{ margin:0 0 16px; padding:14px 20px; border-radius:20px; background:var(--row); box-shadow:var(--rim); }
+  .plist b{ display:block; font-weight:560; font-size:15px; color:var(--dim); }
+  .plist small{ display:block; margin-top:6px; font-size:14px; color:var(--dim); word-break:break-all; }
+  /* The Backup tab: why this TV takes none. */
+  .plist.warm{ margin:0; color:#ffdca3; background:rgba(255,194,76,.1); box-shadow:inset 0 0 0 .75px rgba(255,194,76,.38); }
+  textarea{ display:block; width:100%; padding:14px 20px; border:0; border-radius:20px; font:inherit; font-size:16px; color:var(--ink); background:var(--row); box-shadow:var(--rim); caret-color:#5b97ff; }
+  textarea:focus{ outline:none; box-shadow:inset 0 0 0 1.5px rgba(120,170,255,.7); }
+  #a-url{ word-break:break-all; }
+
+  /* ---- buttons: lit glass for the step, a quiet one for the rest ---- */
+  .send, .scan-btn{
+    position:relative; display:block; width:100%; min-height:54px; margin:16px 0 0; padding:8px 20px; border:0; border-radius:99px;
+    font-size:18px; font-weight:600; line-height:1.3; letter-spacing:-.005em; color:#fff;
+    background:radial-gradient(75% 120% at 50% 128%, rgba(70,150,255,.95), rgba(38,98,232,.55) 42%, transparent 78%), linear-gradient(#1a2c52, #12234a);
+    box-shadow:0 10px 30px -12px rgba(40,110,255,.55), 0 2px 6px rgba(0,0,0,.45);
+    transition:transform .16s cubic-bezier(.2,.8,.2,1), filter .16s;
+  }
+  .send::after, .scan-btn::after{ content:""; position:absolute; top:0; right:0; bottom:0; left:0; padding:1px; border-radius:inherit; pointer-events:none;
+    background:linear-gradient(rgba(190,220,255,.62), rgba(120,170,255,.16) 45%, rgba(130,190,255,.5));
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+  .send:active, .scan-btn:active{ transform:scale(.98); filter:brightness(.92); }
+  .send:disabled{ opacity:.55; }
+  .send.another, .scan-btn.quiet{ min-height:52px; margin-top:12px; font-size:16px; font-weight:500; color:var(--ink); background:var(--row); box-shadow:var(--rim); }
+  .send.another::after, .scan-btn.quiet::after{ display:none; }
+
+  /* ---- the playlist's form ---- */
+  #form{ flex:1; display:flex; flex-direction:column; padding:0; }
+  /* The choices: a row of glass, with a clear piece of glass on the chosen
+     one (glassTabs, below). Without that script the piece is the button's own. */
+  .tabs{ position:relative; display:flex; margin:0 0 18px; padding:3px; border-radius:99px; background:var(--row); box-shadow:inset 0 0 0 .75px rgba(255,255,255,.09); touch-action:pan-y; }
+  .tabs button{ flex:1 1 auto; min-width:0; min-height:46px; padding:0 6px; border:0; border-radius:99px; background:none; overflow:hidden; text-overflow:ellipsis; }
+  .tabs button, .lens .tb{ font-size:14.5px; font-size:min(15.5px, 3.95vw); font-weight:500; line-height:1.2; letter-spacing:-.005em; white-space:nowrap; color:#c0cad8; }
+  .tabs button[aria-selected="true"], .lens .tb.me{ color:#fff; font-weight:600; }
+  .tabs:not(.glass) button[aria-selected="true"]{ background:rgba(255,255,255,.13); }
+  #tab-m3u, #tab-xtream, #tab-mag{ flex-shrink:0; }
+  .lens{ position:absolute; left:0; top:0; z-index:2; pointer-events:none; border-radius:99px; overflow:hidden; will-change:transform; box-shadow:0 4px 14px -6px rgba(0,0,0,.6); }
+  .lens::after{ content:""; position:absolute; top:0; right:0; bottom:0; left:0; padding:1px; border-radius:inherit;
+    background:linear-gradient(rgba(226,238,255,.55), rgba(180,200,230,.13) 45%, rgba(190,210,240,.24));
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; }
+  /* What is seen through it: the page's light, the row, its names. */
+  .lens .src{ position:absolute; top:-24px; right:-24px; bottom:-24px; left:-24px; }
+  .lens .pg, .lens .cap{ position:absolute; left:0; top:0; }
+  .lens .bgc{ position:absolute; height:900px; background-color:var(--bg); background-image:var(--glow); background-repeat:no-repeat; }
+  .lens .cap{ border-radius:99px; background:radial-gradient(62% 85% at 50% -28%, rgba(214,228,250,.2), transparent 100%), linear-gradient(rgba(255,255,255,.1), rgba(255,255,255,.05)); }
+  .lens .tb{ position:absolute; display:flex; align-items:center; justify-content:center; }
+
+  /* Easy for everyone (Dolev, 23 Dec 2026): each option's name stays above a
+     box that is plainly a box, with an example in it where one helps. The
+     ones hardly anyone needs are under More options. */
+  .panel label{ display:block; margin:0 0 14px; }
+  .panel label > span{ display:block; margin:0 4px 6px; font-size:16px; line-height:20px; font-weight:500; color:#dfe6ef; }
+  .panel em{ font-style:normal; font-weight:400; color:#a9b4c4; } .panel em::before{ content:"("; } .panel em::after{ content:")"; }
+  .panel input, .panel select{ display:block; width:100%; height:52px; padding:0 16px; border:1px solid var(--edge); border-radius:14px; font:inherit; font-size:17px; color:#fff; background-color:#0a0d13; caret-color:#5b97ff; }
+  .panel select{ padding:0 12px; }
+  .panel input:focus, .panel select:focus{ outline:none; border-color:#6ea4ff; background-color:#0e131c; box-shadow:0 0 0 1px #6ea4ff; }
+  .panel input[aria-invalid=true]{ border-color:var(--red); box-shadow:0 0 0 1px var(--red); }
+  .panel input::placeholder{ color:#8693a6; opacity:1; }
+  .panel select option{ color:#fff; background:#141b27; }
+  /* Hebrew, Arabic and Persian: the page right to left, an address or a login as typed. */
+  html[dir=rtl] .panel input{ direction:ltr; text-align:left; }
+  /* A file is chosen, not typed: a button, so it does not look like a box. */
+  .panel label:has(+ .file-pick){ margin-bottom:10px; }
+  .panel .file-pick{ position:relative; margin-bottom:20px; }
+  .panel .file-pick input{ position:absolute; width:1px; height:1px; padding:0; opacity:0; }
+  .panel .file-pick > span{ margin:0; padding:15px 20px; border-radius:99px; font-size:17px; text-align:center; }
+  .panel .note{ margin:-4px 4px 14px; }
+  .panel .file-note{ color:var(--green); }
+  .panel #ua-own{ margin:-4px 0 14px; }
+  /* Blue words are tapped; another playlist is a glass pill
+     (Dolev, 23 Dec 2026). */
+  .row{ display:flex; }
+  #moreb, #clr{ min-height:46px; margin:-10px 0 4px; padding:0 4px; border:0; background:none; font-size:17px; font-weight:600; color:#a9c4ee; }
+  #moreb{ display:flex; align-items:center; gap:8px; }
+  #moreb::after{ content:""; width:7px; height:7px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:translateY(-2px) rotate(45deg); }
+  .open #moreb::after{ transform:translateY(2px) rotate(225deg); }
+  #form:not(.open) #opts{ display:none; }
+  #opts{ flex:none; margin-top:4px; }
+  #clr{ margin-inline-start:auto; }
+  #plus{ min-height:50px; margin:0 0 14px; font-size:17px; font-size:min(17px, 4.9vw); }
+  /* Smoked glass: a shine along the top edge and a fine rim. */
+  #plus, #bk-btn, .panel .file-pick > span{ position:relative; border-radius:99px; font-weight:500; color:#fff; box-shadow:0 10px 22px -12px #000;
+    background:radial-gradient(62% 85% at 50% -28%, rgba(214,228,250,.17), transparent 100%), linear-gradient(#1b2029, #10141b); }
+  #plus::before, #bk-btn::before, .panel .file-pick > span::before{ content:""; position:absolute; top:0; right:0; bottom:0; left:0; padding:1px; border-radius:inherit; pointer-events:none;
+    background:linear-gradient(rgba(226,238,255,.55), rgba(180,200,230,.13) 45%, rgba(190,210,240,.24));
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; }
+  #moreb:active, #clr:active, #plus:active, .file-pick:active{ opacity:.6; }
+  .lock{ display:flex; gap:8px; align-items:flex-start; margin:0 4px 12px; line-height:20px; }
+  .lock svg{ flex:none; width:16px; height:16px; margin-top:1px; }
+  #f-backup{ margin-bottom:12px; }
   #bk-list{ margin:14px 0 0; }
   .no-send #send{ display:none; }
+
+  /* Playlists waiting to go together (Add another playlist, before Send). */
+  #queue{ list-style:none; margin:0 0 12px; padding:0; }
+  #queue li{ display:flex; flex-wrap:wrap; align-items:center; gap:0 8px; margin:0 0 8px; padding:7px 12px 11px; padding-inline-start:20px; border-radius:20px; background:var(--row); box-shadow:var(--rim); }
+  #queue b{ flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:560; }
+  #queue button{ min-height:44px; padding:0 8px; border:0; background:none; font-size:15px; color:#c5cedb; }
+  #queue small{ flex:1 0 100%; margin-top:-6px; font-size:14px; line-height:1.4; color:var(--dim); overflow-wrap:anywhere; }
+  #queue .bad{ color:var(--red); }
+
+  /* Send stays at the foot, with what the page has to say above it. */
+  .bar{ position:sticky; bottom:0; z-index:3; margin:auto -20px 0; padding:12px 20px 20px; padding-bottom:calc(20px + env(safe-area-inset-bottom, 0px)); }
+  .bar::before{ content:""; position:absolute; z-index:-1; top:-14px; right:0; bottom:0; left:0; pointer-events:none; background:linear-gradient(rgba(5,7,11,0), rgba(5,7,11,.94) 24%, var(--bg) 60%); }
+  .bar .send{ margin:0; }
+  .bar .msg:not(:empty){ margin:0 4px 12px; font-size:17px; line-height:1.35; font-weight:500; }
+
+  /* ---- the TV's answer: a ring while it connects, then a tick ---- */
+  .say h1, .fail h1{ display:none; }
+  .say #form > *:not(.bar):not(#another){ display:none; }
+  .say .bar{ position:static; margin:0; padding:0; }
+  .say .bar::before{ display:none; }
+  .say .bar .msg:not(:empty){ position:relative; margin:8vh 0 20px; padding-top:90px; font-size:22px; line-height:1.3; font-weight:560; letter-spacing:-.018em; text-align:center; text-wrap:balance; color:var(--ink); overflow-wrap:anywhere; }
+  .say .bar .msg::before{ content:""; position:absolute; top:0; left:50%; width:64px; height:64px; margin-left:-32px; border-radius:50%; border:2px solid rgba(255,255,255,.16); border-top-color:#fff; animation:turn 1s linear infinite; }
+  .say.on .bar .msg::before{ animation:none; border-color:#fff; background:#fff; }
+  .say.on .bar .msg::after{ content:""; position:absolute; top:16px; left:50%; width:11px; height:21px; margin-left:-7px; border:solid #0b111b; border-width:0 3.5px 3.5px 0; transform:rotate(45deg); }
+  @keyframes turn{ to{ transform:rotate(360deg); } }
+  /* When it could not connect: what happened, what to try, and the details
+     for support, for a screenshot. The boxes stay under it. */
+  .tv-answer{ margin:0 0 24px; line-height:1.5; color:#d5dce6; }
+  .tv-answer h2{ margin:0 0 14px; font-size:24px; line-height:1.2; font-weight:560; letter-spacing:-.018em; text-align:center; text-wrap:balance; color:var(--red); }
+  .tv-answer p{ margin:0 0 10px; }
+  .tv-answer ul{ margin:0 0 12px; padding:0; padding-inline-start:20px; }
+  .tv-answer li{ margin:0 0 6px; }
+  .tv-answer .det{ margin-top:14px; padding:14px 20px; border-radius:20px; background:var(--row); box-shadow:var(--rim); font-size:14px; color:var(--dim); overflow-wrap:anywhere; }
+  .tv-answer .det b{ display:block; margin-bottom:4px; font-weight:560; color:var(--ink); }
+  .tv-answer .det span{ display:block; }
+
   /* The next code, read here rather than in the camera app: one button, then
      the camera in the page, then the page carries on by itself. */
-  .scan-btn{
-    width:100%; margin-top:16px; padding:15px; border-radius:99px;
-    font:inherit; font-size:17px; font-weight:700; color:#fff;
-    background:linear-gradient(118deg, #6aa3ff, #4c8dff 46%, #3a64e8); box-shadow:0 10px 24px -12px rgba(20,60,160,.9); border:0;
-  }
-  .scan-btn.quiet{ font-weight:600; color:#f4f4f5; background:rgba(255,255,255,.04); border:1px solid rgba(120,160,235,.17); }
   .scanner{ margin-top:16px; }
-  .scanner video{ display:block; width:100%; max-height:62vh; object-fit:cover; border-radius:16px; background:#000; }
-  .scan-hint{ margin:12px 0 0; text-align:center; color:#aab3c2; }
+  .scanner video{ display:block; width:100%; max-height:62vh; object-fit:cover; border-radius:20px; background:#000; }
+  .scan-hint{ margin:12px 0 0; text-align:center; color:#c5cedb; }
   /* Where the browser cannot read a code itself (an iPhone's Safari), the
      same step said in words: the camera app is the way to the next code. */
-  .scan-alt{ margin:16px 0 0; padding:13px 14px; border-radius:12px; background:rgba(255,255,255,.06); color:#c9d1dd; font-size:15px; line-height:1.45; text-align:center; }
-  [hidden]{ display:none !important; }
-  .send:active, .scan-btn:active{ transform:scale(.98); }
-  button:focus-visible, .file-pick:focus-within > span{ outline:2px solid #4c8dff; outline-offset:2px; }
-  input::placeholder{ color:#5b6576; }
-  input[aria-invalid=true]{ border-color:#ff8a95; box-shadow:0 0 0 3px rgba(255,138,149,.2); }
-  .file-pick{ position:relative; }
-  .file-pick input{ position:absolute; width:1px; height:1px; opacity:0; }
-  .file-pick > span{ margin:0; padding:12px; border-radius:99px; text-align:center; font-size:15px; font-weight:600; color:#f4f4f5; border:1px solid rgba(120,160,235,.25); background:rgba(255,255,255,.04); }
-  .lock{ display:flex; gap:8px; align-items:flex-start; margin:2px 0 14px; font-size:14px; color:#aab3c2; }
-  .lock svg{ flex:none; width:16px; height:16px; margin-top:2px; }
-  .done .tabs, .done #queue, .done #plus, .done #f-backup, .done label, .done .lock, .done #send, .done .file-note{ display:none; }
-  .done{ display:flex; flex-direction:column; }
-  .done #another{ order:1; margin-top:18px; }
-  .done #msg{ position:relative; padding:66px 0 10px; font-size:20px; text-align:center; color:#fff; }
-  .done #msg::before{ content:""; position:absolute; top:4px; left:50%; width:44px; height:44px; margin-left:-23px; border:2px solid #6fe0a0; border-radius:50%; }
-  .done #msg::after{ content:""; position:absolute; top:15px; left:50%; width:9px; height:17px; margin-left:-6px; border:solid #6fe0a0; border-width:0 3px 3px 0; transform:rotate(45deg); }
-  /* The home page's Lifetime card, round each step. */
-  .card{ position:relative; margin-top:22px; padding:22px 18px; border-radius:24px; border:1px solid rgba(76,141,255,.42);
-    background:radial-gradient(120% 90% at 0 0, rgba(255,255,255,.08), transparent 45%), linear-gradient(180deg, rgba(76,141,255,.14), rgba(255,255,255,.02) 55%);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 24px 48px -24px rgba(0,0,0,.7); }
-  .card::before{ content:""; position:absolute; top:0; left:15%; right:15%; height:1px; background:linear-gradient(90deg, transparent, rgba(106,163,255,.95), transparent); }
+  .scan-alt{ margin:16px 0 0; padding:14px 20px; border-radius:20px; background:var(--row); box-shadow:var(--rim); color:#c5cedb; font-size:15px; line-height:1.45; text-align:center; }
+
+  @media (prefers-reduced-motion:reduce){ .send, .scan-btn{ transition:none; } .say .bar .msg::before{ animation:none; } }
 </style>
 </head>
 <body>
@@ -186,7 +242,7 @@
   <!-- An AquaPlay promo code, for the TV whose code was scanned (#c=; F2). -->
   <div id="promo-send" class="card" hidden>
     <p class="sub" id="c-intro"></p>
-    <textarea id="c-code" rows="4" autocomplete="off" autocapitalize="characters" spellcheck="false" style="width:100%;box-sizing:border-box;font:inherit;padding:10px;border-radius:10px"></textarea>
+    <textarea id="c-code" rows="4" autocomplete="off" autocapitalize="characters" spellcheck="false"></textarea>
     <button type="button" class="send" id="c-btn"></button>
     <p class="msg" id="c-status" role="status"></p>
   </div>
@@ -203,7 +259,7 @@
        #a=; 1.0.57): pasted here instead of typed with a remote. -->
   <div id="addon-send" class="card" hidden>
     <p class="sub" id="a-intro"></p>
-    <textarea id="a-url" rows="4" dir="ltr" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://…/manifest.json" style="width:100%;box-sizing:border-box;font:inherit;padding:10px;border-radius:10px;word-break:break-all"></textarea>
+    <textarea id="a-url" rows="4" dir="ltr" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://…/manifest.json"></textarea>
     <button type="button" class="send" id="a-btn"></button>
     <p class="msg" id="a-status" role="status"></p>
     <p class="note" id="a-note"></p>
@@ -224,14 +280,17 @@
        missing; the browser's own bubble stopped the send without a word on
        the page (2 Nov 2026). -->
   <form id="form" class="card" autocomplete="off" novalidate hidden>
+    <div class="tv-answer" id="tv-answer" hidden></div>
     <ul id="queue" hidden></ul>
     <div class="tabs" role="tablist">
       <button type="button" role="tab" id="tab-m3u" aria-selected="true">M3U</button>
-      <button type="button" role="tab" id="tab-xtream" aria-selected="false">Xtream Codes</button>
+      <button type="button" role="tab" id="tab-xtream" aria-selected="false">Xtream</button>
       <button type="button" role="tab" id="tab-mag" aria-selected="false">MAG</button>
       <button type="button" role="tab" id="tab-backup" aria-selected="false">Backup</button>
     </div>
 
+    <!-- The boxes of the kind chosen, and the playlist's name. -->
+    <div class="panel" id="panel">
     <div id="f-m3u">
       <label><span id="t-url">Playlist URL</span>
         <input type="url" id="m-url" placeholder="http://provider.example/get.php?username=…" dir="ltr" inputmode="url" autocapitalize="off" spellcheck="false" autocorrect="off" autocomplete="off"></label>
@@ -240,29 +299,15 @@
       <label class="file-pick"><span id="t-file">Or a playlist file from this phone</span>
         <input type="file" id="m-file"></label>
       <p class="note file-note" id="file-note" hidden></p>
-      <label><span><span id="t-epg">Guide (EPG) URL</span> <em id="t-opt1">optional</em></span>
-        <input type="url" id="m-epg" dir="ltr" inputmode="url" autocapitalize="off" spellcheck="false" autocorrect="off" autocomplete="off"></label>
     </div>
 
     <div id="f-xtream" hidden>
       <label><span id="t-host">Server URL</span>
         <input type="url" id="x-host" placeholder="http://server.example:8080" dir="ltr" inputmode="url" autocapitalize="off" spellcheck="false" autocorrect="off" autocomplete="off"></label>
       <label><span id="t-user">Username</span>
-        <input type="text" id="x-user" dir="ltr" autocapitalize="off" spellcheck="false" autocorrect="off" autocomplete="off"></label>
+        <input placeholder=" " type="text" id="x-user" dir="ltr" autocapitalize="off" spellcheck="false" autocorrect="off" autocomplete="off"></label>
       <label><span id="t-pass">Password</span>
-        <input type="text" id="x-pass" dir="ltr" autocapitalize="off" spellcheck="false" autocorrect="off" autocomplete="off"></label>
-      <!-- A guide address of its own (the owner, 12 Nov 2026): empty means the
-           server's own. A TV before 1.0.53 leaves it out. -->
-      <label><span><span id="t-epg2">Guide (EPG) URL</span> <em id="t-opt3">optional</em></span>
-        <input type="url" id="x-epg" dir="ltr" inputmode="url" autocapitalize="off" spellcheck="false" autocorrect="off" autocomplete="off"></label>
-    </div>
-
-    <!-- Which app the provider is told is asking (22 Dec 2026, js/agent.js),
-         for an M3U or Xtream playlist. A TV that does not know it leaves it out. -->
-    <div id="ua-row">
-      <label><span>User-Agent <em id="t-opt4">optional</em></span>
-        <select id="ua"><option value="" id="t-uaauto">Automatic</option><option value="vlc">VLC</option><option value="browser" id="t-uaweb">Web browser</option><option value="own" id="t-uaown">Type your own</option></select></label>
-      <input type="text" id="ua-own" aria-label="User-Agent" maxlength="300" dir="ltr" autocapitalize="off" spellcheck="false" autocorrect="off" autocomplete="off" hidden>
+        <input placeholder=" " type="text" id="x-pass" dir="ltr" autocapitalize="off" spellcheck="false" autocorrect="off" autocomplete="off"></label>
     </div>
 
     <!-- A MAG portal and the MAC it knows (P4, 25 Oct 2026): the TV checks
@@ -275,6 +320,30 @@
       <p class="note" id="mag-old" hidden></p>
     </div>
 
+    <label id="name-row"><span><span id="t-name">Playlist name</span> <em id="t-opt2">optional</em></span>
+      <input placeholder=" " type="text" id="name" maxlength="80"></label>
+    </div>
+    <div class="row" id="row">
+      <button type="button" id="moreb" aria-expanded="false" aria-controls="opts"></button>
+      <button type="button" id="clr" hidden></button>
+    </div>
+    <!-- More options: what hardly anyone needs to fill in. -->
+    <div class="panel" id="opts">
+      <label id="epg-m"><span><span id="t-epg">Guide (EPG) URL</span> <em id="t-opt1">optional</em></span>
+        <input placeholder=" " type="url" id="m-epg" dir="ltr" inputmode="url" autocapitalize="off" spellcheck="false" autocorrect="off" autocomplete="off"></label>
+      <!-- A guide address of its own (the owner, 12 Nov 2026): empty means the
+           server's own. A TV before 1.0.53 leaves it out. -->
+      <label id="epg-x" hidden><span><span id="t-epg2">Guide (EPG) URL</span> <em id="t-opt3">optional</em></span>
+        <input placeholder=" " type="url" id="x-epg" dir="ltr" inputmode="url" autocapitalize="off" spellcheck="false" autocorrect="off" autocomplete="off"></label>
+    <!-- Which app the provider is told is asking (22 Dec 2026, js/agent.js),
+         for an M3U or Xtream playlist. A TV that does not know it leaves it out. -->
+    <div id="ua-row">
+      <label><span>User-Agent <em id="t-opt4">optional</em></span>
+        <select id="ua"><option value="" id="t-uaauto">Automatic</option><option value="vlc">VLC</option><option value="browser" id="t-uaweb">Web browser</option><option value="own" id="t-uaown">Type your own</option></select></label>
+      <input placeholder=" " type="text" id="ua-own" aria-label="User-Agent" maxlength="300" dir="ltr" autocapitalize="off" spellcheck="false" autocorrect="off" autocomplete="off" hidden>
+    </div>
+    </div>
+
     <!-- A backup file saved on this phone (30 Nov 2026): what the other
          television's code takes (#x=), taken here too by a TV that says so. -->
     <div id="f-backup" hidden>
@@ -285,15 +354,13 @@
       <p class="plist" id="bk-list" hidden><b id="bk-ask"></b><span id="bk-names"></span><small><bdi dir="ltr" id="bk-fname"></bdi></small></p>
     </div>
 
-    <label id="name-row"><span><span id="t-name">Playlist name</span> <em id="t-opt2">optional</em></span>
-      <input type="text" id="name" maxlength="80"></label>
-
     <button type="button" class="send another" id="plus" hidden></button>
-    <p class="note lock"><svg viewBox="0 0 24 24" fill="none" stroke="#6aa3ff" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span id="note"></span></p>
-    <button type="submit" class="send" id="send">Send to TV</button>
+    <p class="note lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span id="note"></span></p>
+    <div class="bar">
+      <p class="msg" id="msg" role="status"></p>
+      <button type="submit" class="send" id="send">Send to TV</button>
+    </div>
     <button type="button" class="send another" id="another" hidden>Add another playlist</button>
-    <p class="msg" id="msg" role="status"></p>
-    <div class="tv-answer" id="tv-answer" hidden></div>
   </form>
 </main>
 
@@ -399,7 +466,8 @@
     bkOld: 'Your TV needs AquaPlay 1.0.56 or newer for this. Or open “From another TV” on the TV and scan that code.',
     bkPremium: 'Restoring a backup is part of Premium on this TV.',
     bkDone: 'Your TV restored: {names}. Enjoy!',
-    sendMany: 'Send {n} playlists to TV', edit: 'Edit', remove: 'Remove', manyOk: '{n} playlists were added to your TV. Enjoy!'
+    sendMany: 'Send {n} playlists to TV', edit: 'Edit', remove: 'Remove', manyOk: '{n} playlists were added to your TV. Enjoy!',
+    more: 'More options', clear: 'Clear'
   };
   /* The English, kept as it is for the paste check below (WORDS becomes the
      viewer's language as the page opens). */
@@ -465,6 +533,9 @@
   /* Several playlists in one go (22 Dec 2026), into each language's. */
   var MANYW = {"es":{"sendMany":"Enviar {n} listas a la TV","edit":"Editar","remove":"Quitar","manyOk":"Se añadieron {n} listas a tu TV. ¡Disfruta!"},"fr":{"sendMany":"Envoyer {n} playlists à la TV","edit":"Modifier","remove":"Retirer","manyOk":"{n} playlists ont été ajoutées à votre TV. Bon visionnage !"},"de":{"sendMany":"{n} Playlists an TV senden","edit":"Bearbeiten","remove":"Entfernen","manyOk":"{n} Playlists wurden zu deinem TV hinzugefügt. Viel Spaß!"},"pt":{"sendMany":"Enviar {n} listas para a TV","edit":"Editar","remove":"Remover","manyOk":"{n} listas foram adicionadas à sua TV. Aproveite!"},"it":{"sendMany":"Invia {n} playlist alla TV","edit":"Modifica","remove":"Rimuovi","manyOk":"{n} playlist aggiunte alla tua TV. Buona visione!"},"pl":{"sendMany":"Wyślij playlisty do TV ({n})","edit":"Edytuj","remove":"Usuń","manyOk":"Dodano playlisty do telewizora: {n}. Miłego oglądania!"},"ru":{"sendMany":"Отправить плейлисты на ТВ ({n})","edit":"Изменить","remove":"Удалить","manyOk":"Плейлистов добавлено на ваш телевизор: {n}. Приятного просмотра!"},"hi":{"sendMany":"{n} प्लेलिस्ट टीवी पर भेजें","edit":"बदलें","remove":"हटाएँ","manyOk":"{n} प्लेलिस्ट आपके टीवी में जुड़ गईं। आनंद लें!"},"ja":{"sendMany":"{n} 件のプレイリストをテレビに送信","edit":"編集","remove":"削除","manyOk":"{n} 件のプレイリストをテレビに追加しました。お楽しみください！"},"ko":{"sendMany":"재생목록 {n}개를 TV로 보내기","edit":"편집","remove":"제거","manyOk":"재생목록 {n}개가 TV에 추가되었습니다. 즐겁게 시청하세요!"},"he":{"sendMany":"שליחת {n} פלייליסטים לטלוויזיה","edit":"עריכה","remove":"הסרה","manyOk":"{n} פלייליסטים נוספו לטלוויזיה שלך. צפייה מהנה!"},"ar":{"sendMany":"إرسال {n} من قوائم التشغيل إلى التلفاز","edit":"تعديل","remove":"إزالة","manyOk":"تمت إضافة {n} من قوائم التشغيل إلى تلفازك. مشاهدة ممتعة!"},"zh":{"sendMany":"发送 {n} 个播放列表到电视","edit":"编辑","remove":"移除","manyOk":"已将 {n} 个播放列表添加到您的电视。祝您观看愉快！"},"tr":{"sendMany":"{n} listeyi TV’ye gönder","edit":"Düzenle","remove":"Kaldır","manyOk":"{n} liste TV’nize eklendi. İyi seyirler!"},"fi":{"sendMany":"Lähetä {n} soittolistaa TV:hen","edit":"Muokkaa","remove":"Poista","manyOk":"{n} soittolistaa lisättiin televisioosi. Mukavia katseluhetkiä!"},"vi":{"sendMany":"Gửi {n} danh sách phát đến TV","edit":"Sửa","remove":"Xóa","manyOk":"Đã thêm {n} danh sách phát vào TV của bạn. Xem vui vẻ!"},"nl":{"sendMany":"{n} playlists naar tv sturen","edit":"Bewerken","remove":"Verwijderen","manyOk":"{n} playlists zijn aan je tv toegevoegd. Veel kijkplezier!"},"ro":{"sendMany":"Trimite {n} playlisturi la TV","edit":"Editează","remove":"Elimină","manyOk":"{n} playlisturi au fost adăugate pe televizor. Vizionare plăcută!"},"el":{"sendMany":"Αποστολή {n} λιστών στην TV","edit":"Επεξεργασία","remove":"Αφαίρεση","manyOk":"Προστέθηκαν {n} λίστες στην τηλεόρασή σας. Καλή διασκέδαση!"},"uk":{"sendMany":"Надіслати плейлисти на ТБ ({n})","edit":"Змінити","remove":"Видалити","manyOk":"Плейлистів додано на ваш телевізор: {n}. Приємного перегляду!"},"sv":{"sendMany":"Skicka {n} spellistor till TV:n","edit":"Redigera","remove":"Ta bort","manyOk":"{n} spellistor har lagts till på din TV. Mycket nöje!"},"cs":{"sendMany":"Odeslat playlisty do TV ({n})","edit":"Upravit","remove":"Odebrat","manyOk":"Počet playlistů přidaných do televize: {n}. Příjemnou zábavu!"},"fa":{"sendMany":"ارسال {n} فهرست پخش به تلویزیون","edit":"ویرایش","remove":"حذف","manyOk":"{n} فهرست پخش به تلویزیون شما اضافه شد. لذت ببرید!"},"id":{"sendMany":"Kirim {n} playlist ke TV","edit":"Edit","remove":"Hapus","manyOk":"{n} playlist telah ditambahkan ke TV Anda. Selamat menikmati!"}};
   for (var nw in MANYW) if (LANG[nw]) for (var nk in MANYW[nw]) LANG[nw][nk] = MANYW[nw][nk];
+  /* More options and Clear (23 Dec 2026), into each language's. */
+  var MOREW = {"es":{"more":"Más opciones","clear":"Borrar"},"fr":{"more":"Plus d’options","clear":"Effacer"},"de":{"more":"Weitere Optionen","clear":"Löschen"},"pt":{"more":"Mais opções","clear":"Limpar"},"it":{"more":"Altre opzioni","clear":"Cancella"},"pl":{"more":"Więcej opcji","clear":"Wyczyść"},"ru":{"more":"Дополнительно","clear":"Очистить"},"hi":{"more":"और विकल्प","clear":"साफ़ करें"},"ja":{"more":"その他のオプション","clear":"消去"},"ko":{"more":"추가 옵션","clear":"지우기"},"he":{"more":"אפשרויות נוספות","clear":"ניקוי"},"ar":{"more":"خيارات أخرى","clear":"مسح"},"zh":{"more":"更多选项","clear":"清除"},"tr":{"more":"Diğer seçenekler","clear":"Temizle"},"fi":{"more":"Lisää asetuksia","clear":"Tyhjennä"},"vi":{"more":"Tùy chọn khác","clear":"Xóa"},"nl":{"more":"Meer opties","clear":"Wissen"},"ro":{"more":"Mai multe opțiuni","clear":"Șterge"},"el":{"more":"Περισσότερες επιλογές","clear":"Εκκαθάριση"},"uk":{"more":"Додатково","clear":"Очистити"},"sv":{"more":"Fler alternativ","clear":"Rensa"},"cs":{"more":"Další možnosti","clear":"Smazat"},"fa":{"more":"گزینه‌های بیشتر","clear":"پاک کردن"},"id":{"more":"Opsi lainnya","clear":"Hapus"}};
+  for (var ow in MOREW) if (LANG[ow]) for (var ok in MOREW[ow]) LANG[ow][ok] = MOREW[ow][ok];
   for (var mo in MAGOLD) if (MAGW[mo]) MAGW[mo].magOld = MAGOLD[mo];
   for (var mc in MAGW) if (LANG[mc]) for (var mk in MAGW[mc]) LANG[mc][mk] = MAGW[mc][mk];
   var langs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']);
@@ -496,7 +567,7 @@
   put('t-opt1', 'optional'); put('t-opt2', 'optional'); put('t-host', 'host'); put('t-user', 'user');
   put('t-pass', 'pass'); put('t-name', 'name'); put('send', 'send'); put('t-dead', 'dead');
   put('t-file', 'plFile');
-  put('tab-mag', 'magTab'); put('t-portal', 'portal'); put('t-mac', 'mac');
+  put('moreb', 'more'); put('clr', 'clear'); put('t-portal', 'portal'); put('t-mac', 'mac');
   document.title = 'AquaPlay — ' + WORDS.title;
 
   /* ---- crypto, both ways ----
@@ -1213,19 +1284,184 @@
       $('tab-' + x).setAttribute('aria-selected', String(t === x));
       $('f-' + x).hidden = t !== x;
     });
-    $('name-row').hidden = t === 'backup';
-    $('ua-row').hidden = t === 'backup' || t === 'mag';
+    $('panel').hidden = $('row').hidden = $('name-row').hidden = t === 'backup';
+    $('opts').hidden = $('moreb').hidden = $('ua-row').hidden = t === 'backup' || t === 'mag';
+    $('epg-m').hidden = t !== 'm3u'; $('epg-x').hidden = t !== 'xtream';
     $('plus').hidden = !more || t === 'backup';
     paintQueue();
     put('note', t === 'backup' ? 'bkNote' : 'noteRelay');
     $('form').classList.toggle('no-send', t === 'backup' && bkFlag !== '1');
+    tidy();
     msg('');
   }
+  function openMore(on) { $('form').classList.toggle('open', on); $('moreb').setAttribute('aria-expanded', String(on)); }
+  /* Clear is there only when there is something to clear. filled: a paste or
+     Edit filled boxes by itself, so More options opens if one is in there. */
+  function tidy(filled) {
+    $('clr').hidden = !$('ua').value && ![].some.call($('form').querySelectorAll('.panel input'), function (i) { return i.value; });
+    if (filled && !$('opts').hidden && ($('ua').value || val(type === 'm3u' ? 'm-epg' : 'x-epg'))) openMore(true);
+  }
+  $('moreb').onclick = function () { openMore(!$('form').classList.contains('open')); };
+  $('clr').onclick = function () {
+    fill(null); msg(''); paintQueue();
+    [].forEach.call($('form').querySelectorAll('[aria-invalid]'), function (i) { i.removeAttribute('aria-invalid'); });
+  };
+  /* On the form, so after the box's own paste and input checks (below). */
+  $('form').addEventListener('paste', function () { tidy(true); });
+  $('form').addEventListener('input', function (ev) { tidy(ev.inputType === 'insertFromPaste'); });
   $('ua').onchange = function () { $('ua-own').hidden = this.value !== 'own'; if (this.value === 'own') $('ua-own').focus(); };
   $('tab-m3u').onclick = function () { setType('m3u'); };
   $('tab-xtream').onclick = function () { setType('xtream'); };
   $('tab-mag').onclick = function () { setType('mag'); };
   $('tab-backup').onclick = function () { setType('backup'); };
+
+  /* ---- the glass on the chosen tab (Dolev, 23 Dec 2026) ----
+     A piece of glass that moves to the tab tapped, and can be slid there with
+     a finger. In it is a copy of the row, a little larger. Where the browser
+     is Chromium (an Android phone) the copy is also bent at the rim by an
+     SVG filter, as real glass does; Safari's filters are not relied on, so
+     there it is the same glass with a straight edge. Without the parts it
+     needs, the chosen tab is lit by the stylesheet and nothing is lost. */
+  function glassTabs() {
+    var row = document.querySelector('.tabs');
+    if (!window.ResizeObserver || !window.PointerEvent || !row.setPointerCapture) return;
+    var PAD = 24, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    var bends = !!navigator.userAgentData && !matchMedia('(prefers-reduced-transparency:reduce)').matches;
+    var lens = document.createElement('div');
+    lens.className = 'lens'; lens.setAttribute('aria-hidden', 'true');
+    lens.innerHTML = '<div class="src"><div class="pg"><div class="bgc"></div><div class="cap"></div></div></div>';
+    row.appendChild(lens); row.classList.add('glass');
+    var pg = lens.querySelector('.pg'), light = lens.querySelector('.bgc'), cap = lens.querySelector('.cap');
+    var tabs = [].slice.call(row.querySelectorAll('button')), places = [], high = 0;
+    var names = tabs.map(function () { var e = document.createElement('span'); e.className = 'tb'; pg.appendChild(e); return e; });
+    /* x and w: where the glass is and how wide; l: how far it is lifted. */
+    var now = { x: 0, w: 0, l: 0 }, speed = { x: 0, w: 0, l: 0 }, to = { x: 0, w: 0, l: 0 }, frame = 0, last = 0, drag = null, slid = -1e4;
+    var filter = bends ? bender() : null, maps = {};
+
+    /* Red, green and blue bent by slightly different amounts, as in glass. */
+    function bender() {
+      var box = document.createElement('div'), part = [[1, '1 0 0 0 0 0 0 0 0 0 0 0 0 0 0'], [.97, '0 0 0 0 0 0 1 0 0 0 0 0 0 0 0'], [.94, '0 0 0 0 0 0 0 0 0 0 0 0 1 0 0']];
+      box.setAttribute('aria-hidden', 'true'); box.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+      box.innerHTML = '<svg width="0" height="0"><filter id="lq" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feImage preserveAspectRatio="none" x="0" y="0" result="m"/>' +
+        part.map(function (c, i) {
+          return '<feDisplacementMap in="SourceGraphic" in2="m" scale="0" xChannelSelector="R" yChannelSelector="G" result="d' + i + '"/><feColorMatrix in="d' + i + '" values="' + c[1] + ' 0 0 0 1 0" result="c' + i + '"/>';
+        }).join('') + '<feBlend in="c0" in2="c1" mode="screen" result="e"/><feBlend in="e" in2="c2" mode="screen"/></filter></svg>';
+      document.body.appendChild(box);
+      lens.querySelector('.src').style.filter = 'url(#lq)';
+      var image = box.querySelector('feImage'), bent = box.querySelectorAll('feDisplacementMap');
+      return {
+        map: function (u) { image.setAttribute('href', u); },
+        set: function (w, h, amount) {
+          image.setAttribute('width', w); image.setAttribute('height', h);
+          part.forEach(function (c, i) { bent[i].setAttribute('scale', amount * c[0]); });
+        }
+      };
+    }
+    /* How far each point of a rounded edge bends: nothing in the middle, most
+       at the rim. Red is sideways, green up and down. */
+    function rim(w, h, edge) {
+      var k = 2, W = Math.round((w + 2 * PAD) * k), H = Math.round((h + 2 * PAD) * k), c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      var x = c.getContext('2d'), im = x.createImageData(W, H), r = h / 2, i = 0;
+      for (var a = 0; a < H; a++) for (var b = 0; b < W; b++, i += 4) {
+        var px = (b + .5) / k - PAD - w / 2, dy = (a + .5) / k - PAD - h / 2, dx = px - Math.max(r - w / 2, Math.min(w / 2 - r, px));
+        var l = Math.sqrt(dx * dx + dy * dy) || 1, t = Math.max(0, (r - l) / edge), m = t < 1 ? 1 - Math.sqrt(1 - (1 - t) * (1 - t)) : 0;
+        im.data[i] = 127.5 + dx / l * m * 127.5; im.data[i + 1] = 127.5 + dy / l * m * 127.5; im.data[i + 2] = 128; im.data[i + 3] = 255;
+      }
+      x.putImageData(im, 0, 0);
+      return c.toDataURL();
+    }
+
+    function chosen() { for (var i = 0; i < tabs.length; i++) if (tabs[i].getAttribute('aria-selected') === 'true') return i; return 0; }
+    function draw() {
+      var fast = Math.min(1, Math.abs(speed.x) / 1500), w = now.w * (1 + .14 * fast) + 6 * now.l, h = (high - 6) * (1 - .05 * fast) + 5 * now.l;
+      var x = now.x + now.w / 2 - w / 2, y = high / 2 - h / 2;
+      lens.style.width = w + 'px'; lens.style.height = h + 'px'; lens.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+      pg.style.left = PAD - x + 'px'; pg.style.top = PAD - y + 'px';
+      pg.style.transformOrigin = x + w / 2 + 'px ' + (y + h / 2) + 'px'; pg.style.transform = 'scale(' + (1 + .04 * now.l) + ')';
+      if (filter) filter.set(w + 2 * PAD, h + 2 * PAD, 8 + 18 * Math.max(0, Math.min(1.2, now.l)));
+    }
+    /* At rest: the edge no wider than what the name leaves free. */
+    function rest() {
+      if (!filter) return;
+      var range = document.createRange(); range.selectNodeContents(names[chosen()]);
+      var w = Math.round(to.w), edge = Math.round(Math.max(4, Math.min(12, (to.w - range.getBoundingClientRect().width) / 2 - 1))), key = w + '/' + edge;
+      filter.map(maps[key] = maps[key] || rim(w, high - 6, edge));
+    }
+    function settle() {
+      ['x', 'w', 'l'].forEach(function (k) { now[k] = to[k]; speed[k] = 0; });
+      draw(); rest();
+    }
+    function tick(t) {
+      var d = Math.min(.032, (t - last) / 1000 || .016) / 4, go = false;
+      last = t;
+      for (var n = 0; n < 4; n++) ['x', 'w', 'l'].forEach(function (k) {
+        speed[k] += ((to[k] - now[k]) * (k === 'l' ? 260 : 330) - speed[k] * (k === 'l' ? 26 : 27)) * d;
+        now[k] += speed[k] * d;
+        if (Math.abs(to[k] - now[k]) > .02 || Math.abs(speed[k]) > .4) go = true;
+      });
+      if (!drag && to.l && Math.abs(to.x - now.x) < 14) { to.l = 0; go = true; }
+      if (!go && !drag) { frame = 0; settle(); return; }
+      draw(); frame = requestAnimationFrame(tick);
+    }
+    function start() { if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); } }
+    function aim(atOnce) {
+      var i = chosen();
+      names.forEach(function (e, n) { e.classList.toggle('me', n === i); });
+      to.x = places[i].x; to.w = places[i].w;
+      if (atOnce || still) { to.l = 0; settle(); } else { to.l = 1; start(); }
+    }
+    function measure() {
+      var t = row.getBoundingClientRect();
+      if (!t.width) return;
+      high = t.height;
+      places = tabs.map(function (b, i) {
+        var r = b.getBoundingClientRect(), x = r.left - t.left;
+        names[i].textContent = b.textContent;
+        names[i].style.cssText = 'left:' + x + 'px;top:' + (r.top - t.top) + 'px;width:' + r.width + 'px;height:' + r.height + 'px' + (r.width ? '' : ';display:none');
+        return { x: x, w: r.width };
+      });
+      cap.style.width = t.width + 'px'; cap.style.height = t.height + 'px';
+      light.style.left = -t.left + 'px'; light.style.top = -(t.top + window.pageYOffset) + 'px'; light.style.width = document.documentElement.clientWidth + 'px';
+      aim(true);
+    }
+    new ResizeObserver(measure).observe(row);
+    new MutationObserver(function (list) {
+      if (list.some(function (m) { return m.attributeName === 'hidden'; })) measure(); else if (places.length) aim();
+    }).observe(row, { subtree: true, attributes: true, attributeFilter: ['aria-selected', 'hidden'] });
+
+    function nearest() {
+      var c = to.x + to.w / 2, best = 0;
+      places.forEach(function (p, i) { if (p.w && Math.abs(p.x + p.w / 2 - c) < Math.abs(places[best].x + places[best].w / 2 - c)) best = i; });
+      return best;
+    }
+    row.addEventListener('pointerdown', function (e) { if (places.length) drag = { x: e.clientX, id: e.pointerId, on: false, from: 0 }; });
+    row.addEventListener('pointermove', function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var d = e.clientX - drag.x;
+      if (!drag.on) {
+        if (Math.abs(d) < 7) return;
+        drag.on = true; row.setPointerCapture(e.pointerId);
+        drag.from = e.clientX - row.getBoundingClientRect().left - now.w / 2 - d;
+      }
+      to.x = Math.max(3, Math.min(row.clientWidth - to.w - 3, drag.from + d)); to.w = places[nearest()].w; to.l = 1;
+      start();
+    });
+    function letGo(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var on = drag.on, i = on && e.type === 'pointerup' ? nearest() : chosen();
+      drag = null;
+      if (!on) return;
+      slid = performance.now();
+      if (i !== chosen()) tabs[i].click(); else aim();
+    }
+    row.addEventListener('pointerup', letGo); row.addEventListener('pointercancel', letGo);
+    /* A finger that went down on the row and up somewhere else. */
+    row.addEventListener('pointerleave', function () { if (drag && !drag.on) drag = null; });
+    /* The click a slide ends with is not a tap on the tab under the finger. */
+    row.addEventListener('click', function (e) { if (e.isTrusted && performance.now() - slid < 350) { e.stopPropagation(); e.preventDefault(); } }, true);
+  }
+  glassTabs();
 
   /* The backup to send, named before it goes: from a file (its name under
      it), or held here from a television's own code (#b=). */
@@ -1258,6 +1494,9 @@
     if (f) readFile(f).then(function (buf) { takeBackup(jsonIn(buf), f.name); }, function () { msg(WORDS.badFile); });
   };
 
+  /* What the page is showing: '' the boxes, 'say' waiting for the TV, 'say on'
+     it connected, 'fail' it could not (its answer above the boxes). */
+  function stage(k) { document.body.className = k; window.scrollTo(0, 0); }
   function msg(text, ok) { $('msg').textContent = text || ''; $('msg').className = 'msg' + (ok ? ' ok' : ''); }
   /* Trimmed, and without the characters nobody can see (cleanPaste). */
   function val(id) { return $(id).value.replace(INVISIBLE, '').replace(/^\s+|\s+$/g, ''); }
@@ -1345,7 +1584,7 @@
     /* Not a box's own label: a provider's message says Username: and
        Password: too, and those are read as labels (labelled). Nor the Backup
        tab's name, a word a provider's message may have of its own. */
-    var LABEL_KEYS = { url: 1, epg: 1, host: 1, user: 1, pass: 1, portal: 1, mac: 1, bkTab: 1, edit: 1, remove: 1 };
+    var LABEL_KEYS = { url: 1, epg: 1, host: 1, user: 1, pass: 1, portal: 1, mac: 1, bkTab: 1, edit: 1, remove: 1, more: 1, clear: 1 };
     var add = function (o) {
       for (var k in o) {
         var v = o[k];
@@ -1636,7 +1875,7 @@
       var n = countChannels(new Uint8Array(buf));
       if (!n && tookBackup(buf, f.name)) return;
       note.textContent = n ? WORDS.plFileGot.replace('{name}', f.name).replace('{n}', n) : WORDS.plFileNot;
-      note.style.color = n ? '' : '#ff8a95';
+      note.style.color = n ? '' : 'var(--red)';
       note.hidden = false;
     }, function () { note.hidden = true; });
   };
@@ -1658,12 +1897,13 @@
     $('m-file').value = ''; $('file-note').hidden = true;
     var ua = (p && p.ua) || '', own = !!ua && ua !== 'vlc' && ua !== 'browser';
     $('ua').value = own ? 'own' : ua; $('ua-own').value = own ? ua : ''; $('ua-own').hidden = !own;
-    if (!p) return;
+    if (!p) { tidy(); return; }
     setType(p.type === 'stalker' ? 'mag' : p.type);
     $('name').value = p.name || '';
     if (p.type === 'xtream') { $('x-host').value = p.host; $('x-user').value = p.user; $('x-pass').value = p.pass; $('x-epg').value = p.epg || ''; }
     else if (p.type === 'stalker') { $('g-portal').value = p.portal; $('g-mac').value = p.mac; }
     else { $('m-url').value = p.url; $('m-epg').value = p.epg || ''; }
+    tidy(true);
   }
   function whereOf(p) { return p.file ? p.file.name : String(p.url || p.host || p.portal || '').replace(/^https?:\/\//i, '').replace(/[\/?#].*$/, ''); }
   function paintQueue() {
@@ -1696,7 +1936,6 @@
     var box = [].filter.call($('form').querySelectorAll('input[type=url],input[type=text]'), function (i) { return i.offsetParent && i.id !== 'name' && !/epg|ua-own/.test(i.id); });
     box = box.filter(function (i) { return !i.value; })[0] || box[0];
     if (box) { box.setAttribute('aria-invalid', 'true'); box.focus(); }
-    setTimeout(function () { $('msg').scrollIntoView({ block: 'center' }); }, 350);
   }
   $('plus').onclick = function () {
     var p = payload();
@@ -1707,7 +1946,7 @@
   function sendQueue() {
     sending = true;
     $('plus').disabled = $('send').disabled = true;
-    put('send', 'sending'); msg(''); $('tv-answer').hidden = true; $('tab-backup').hidden = true;
+    put('send', 'sending'); msg(''); $('tv-answer').hidden = true; document.body.className = ''; $('tab-backup').hidden = true;
     var todo = queue.slice(), ok = 0, okName = '';
     todo.forEach(function (p) { p.said = ''; p.bad = false; });
     var end = function (text) {
@@ -1717,7 +1956,7 @@
       if (queue.length) { msg(text || (ok ? WORDS.manyOk.replace('{n}', ok) : WORDS.tvFail), !text && ok > 0); return; }
       put('send', 'send'); $('send').hidden = true; $('another').hidden = false;
       msg(ok > 1 ? WORDS.manyOk.replace('{n}', ok) : WORDS.tvOk.replace('{name}', okName), true);
-      $('form').classList.add('done');
+      stage('say on');
     };
     var step = function () {
       var p = todo.shift();
@@ -1753,7 +1992,7 @@
     while (box.firstChild) box.removeChild(box.firstChild);
     if (o.ok) {
       var restored = o.kind === 'backup';
-      box.hidden = true; msg(restored ? WORDS.bkDone.split('{names}').join(o.name || '') : WORDS.tvOk.replace('{name}', o.name || ''), true); $('form').classList.add('done');
+      box.hidden = true; msg(restored ? WORDS.bkDone.split('{names}').join(o.name || '') : WORDS.tvOk.replace('{name}', o.name || ''), true); stage('say on');
       /* A TV that has restored a backup has stopped listening. */
       if (more && !restored) $('another').hidden = false;
       return;
@@ -1769,7 +2008,7 @@
       add('b', WORDS.helpShot, det);
       o.details.forEach(function (l) { add('span', l, det); });
     }
-    box.hidden = false;
+    box.hidden = false; stage('fail');
     $('send').disabled = false; $('send').hidden = false;
   }
   /* Every answer already shown, across sends: the next playlist's listening
@@ -1781,7 +2020,7 @@
     var look = function () {
       if (done) return;
       if (++tries > 40 && heardFn) { done = true; heardFn(null); return; }
-      if (tries > 40) { msg(WORDS.sent, true); $('form').classList.add('done'); return; }
+      if (tries > 40) { msg(WORDS.sent, true); stage('say on'); return; }
       relayPoll(relay[1], 'poll=1&since=' + since).then(function (events) {
         events.forEach(function (ev) {
           if (!ev.message || seen[ev.message]) return;
@@ -1800,8 +2039,7 @@
   $('another').onclick = function () {
     fill(null);
     $('another').hidden = true; $('tv-answer').hidden = true;
-    $('send').disabled = false; $('send').hidden = false; $('form').classList.remove('done'); put('send', 'send'); msg('');
-    window.scrollTo(0, 0);
+    $('send').disabled = false; $('send').hidden = false; stage(''); put('send', 'send'); msg('');
   };
 
   $('form').oninput = function (ev) { ev.target.removeAttribute('aria-invalid'); if (queue.length && !sending) paintQueue(); };
@@ -1815,12 +2053,12 @@
     $('send').disabled = true;
     put('send', 'sending');
     msg('');
-    $('tv-answer').hidden = true;
+    $('tv-answer').hidden = true; document.body.className = '';
     var since = Math.floor(Date.now() / 1000) - 5;
     (p.backup ? sendBackup(p.backup) : p.file ? sendFile(p) : send(p)).then(function () {
       /* The TV takes a backup only before its first playlist. */
       if (!p.backup) { $('tab-backup').hidden = true; if (type === 'backup') setType('m3u'); }
-      msg(WORDS.waitTv, true);
+      msg(WORDS.waitTv, true); stage('say');
       put('send', 'send'); $('send').hidden = true;
       listenForTv(since);
     }, function (err) {
