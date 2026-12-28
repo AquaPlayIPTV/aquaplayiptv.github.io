@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>AquaPlay settings</title>
+<title>AquaPlay report</title>
 <style>
   *{ box-sizing:border-box; }
   body{ margin:0; padding:24px 16px 40px; background:#0b0f16; color:#e8edf5;
@@ -25,17 +25,23 @@
   li{ margin:6px 0; color:#ffd37a; }
   button{ width:100%; margin-top:10px; padding:14px; border:0; border-radius:12px; font:inherit; font-weight:700;
           color:#fff; background:linear-gradient(118deg, #6aa3ff 0%, #4c8dff 46%, #3a64e8 100%); }
+  a.button{ display:block; margin-top:10px; padding:12px; border:2px solid #4c8dff; border-radius:12px; font-weight:700; text-align:center; text-decoration:none; color:#cfe0ff; }
+  .where{ color:#9aa6b8; font-size:14px; margin:8px 0 0; text-align:center; }
+  pre{ margin:0; font:13px/1.55 ui-monospace, Consolas, monospace; white-space:pre-wrap; word-break:break-word; color:#cdd6e4; }
   button.alt{ background:transparent; border:2px solid #4c8dff; color:#cfe0ff; }
   .msg{ min-height:22px; margin-top:12px; color:#6fe0a0; text-align:center; }
 </style>
 </head>
 <body>
 <main>
-  <h1>AquaPlay settings</h1>
-  <p class="note" id="note">Shared from an AquaPlay TV (Settings, Help, Share my settings). Everything here is in this page's
+  <h1>AquaPlay report</h1>
+  <p class="note" id="note">Shared from an AquaPlay TV (Settings, About and help, Share my settings). Everything here is in this page's
     own link: nothing was sent to a server, and it holds no playlist address, username, password or PIN.</p>
   <div id="out"></div>
-  <button type="button" id="copy" hidden>Copy as text</button>
+  <button type="button" id="link" hidden>Copy the link</button>
+  <a class="button" id="discord" href="https://discord.gg/5A5mDrwK8w" target="_blank" rel="noopener" hidden>Report on Discord</a>
+  <p class="where" id="where" hidden>Paste the link in the support channel, or send it to @Dolev in a private message. It holds the whole report.</p>
+  <button type="button" class="alt" id="copy" hidden>Copy as text</button>
   <button type="button" class="alt" id="share" hidden>Share</button>
   <p class="msg" id="msg" role="status"></p>
 </main>
@@ -45,7 +51,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var LANGS = { en: 'English', es: 'Spanish', fr: 'French', de: 'German', pt: 'Portuguese', it: 'Italian', pl: 'Polish',
                 ru: 'Russian', hi: 'Hindi', ja: 'Japanese', ko: 'Korean', he: 'Hebrew', ar: 'Arabic', zh: 'Chinese', tr: 'Turkish', fi: 'Finnish', vi: 'Vietnamese',
-                nl: 'Dutch', ro: 'Romanian', el: 'Greek', uk: 'Ukrainian', sv: 'Swedish', cs: 'Czech', fa: 'Persian', id: 'Indonesian' };
+                nl: 'Dutch', ro: 'Romanian', el: 'Greek', uk: 'Ukrainian', sv: 'Swedish', cs: 'Czech', fa: 'Persian', id: 'Indonesian', hu: 'Hungarian' };
   var PREMIUM = { off: 'Everything included (no Premium on this TV)', owned: 'Premium', trial: 'Free trial',
                   ended: 'Trial ended (free)', free: 'Free', store: 'Free (installed outside Google Play)', pc: 'Everything included (PC)' };
   /* From 1.0.52 the link is shorter: #z=, the LZ below (the app's
@@ -84,7 +90,9 @@
      not here is sent by name), x's fields by letter, and the words as codes.
      the app (settings.js) has the same tables: keep them in step. */
   var HELP_KEYS = ["epg","progDesc","descSize","descScroll","descTwoLines","guideRows","listNumbers","besideRight","scheduleKey","scheduleRev","okTwice","colourOld","colourRev","posterSize","posters","upNext","upNextCount","posterQuality","vodTogether","skipIntros","skipIntrosRev","subsAuto","subsMode","subLang","epgHours","epgHoursRev","catchupHours","catchupRev","hideEmptyGroups","startupPlayLast","startupFullscreen","sortBy","groupSort","dateFormat","guideView","pictureSize","maxQuality","subSize","subColor","subBack","subPos","subOpacity","subBold","epgOffset","clock24","fsClock","guideSize","guideCustom","fsClockPos","autoReconnect","freezeReload","hlsEngine","theme","customTheme","textSize","lang","arrowZap","lrPages","backToFull","audioBoost","upArrow","altRows","showLogos","startGroup","groupsRail","keys","dpadMenuRev","dpad","dpadRev","parental","pin","streamFormat","bufferSize","filmPlayer","playerEngine","osdSeconds","osdNumber","progPics","homeScreen","layout","homeLast","homeSplit","driftWarn","driftWarnRev","updateCheck","screensaver","mvLayout","mvShape2","mvShape3","volPos","epgUpdate","srcAuto","skipIntro","skipRecap","skipPreview","linkHours24","skipCredits","skipSupplement","introScope","newBadge"];
-  var HELP_X = { ext: 'e', fmt: 't', tsOk: 'K', tsAsk: 'a', exp: 'x', cons: 'o', mbit: 'm', free: 'f', heap: 'h', up: 'u', errs: 'r', gcov: 'c', logos: 'l', guides: 'g', tz: 'z', net: 'n', link: 'k', vod: 'v', viewers: 'w', simkl: 's', ts: 'p', low: 'L', apps: 'A', hist: 'H', perr: 'P', portal: 'q', doing: 'D', ans: 'S', upd: 'U', ua: 'T' };
+  var HELP_X = { ext: 'e', fmt: 't', tsOk: 'K', tsAsk: 'a', exp: 'x', cons: 'o', mbit: 'm', free: 'f', heap: 'h', up: 'u', errs: 'r', gcov: 'c', logos: 'l', guides: 'g', tz: 'z', net: 'n', link: 'k', vod: 'v', viewers: 'w', simkl: 's', ts: 'p', low: 'L', apps: 'A', hist: 'H', perr: 'P', portal: 'q', doing: 'D', ans: 'S', upd: 'U', ua: 'T', gd: 'G', gi: 'I', had: 'V', kept: 'Z', rest: 'R', disk: 'd' };
+  /* The events every session is full of, by number (crash.js, pack). */
+  var HELP_EVENTS = ['start', 'key up', 'key down', 'key left', 'key right', 'key ok', 'key back', 'playing', 'buffering', 'buffered', 'hidden', 'shown', 'screen main', 'screen settings', 'first play', 'playlist ready', 'reading the saved playlist', 'reading the saved guide', 'guide ready', 'guide read', 'key chanUp', 'key chanDown', 'key playpause', 'the picture stands still, the player says it plays'];
   /* The steps of starting (crash.js, Crash.step), by number in a link. Only
      ever added to at the end. */
   var HELP_STEPS = ['reading the saved playlist', 'reading the playlist', 'playlist ready', 'reading the saved guide', 'guide ready', 'downloading the guide', 'guide read', 'first play'];
@@ -110,6 +118,9 @@
     var d = { v: a[0], dev: String(dev || ''), lang: a[2], pl: PL[a[3]] || a[3] || '', pls: a[4], ch: a[5], guide: a[6], pm: a[7],
       at: (a[8] || 0) * 1000, s: s, chn: a[10] || '', x: x, stalls: stalls };
     if (a[14]) d.err = a[14];
+    /* From 1.0.60: the last crash report, and this session (crash.js, pack). */
+    if (a[15]) d.crash = a[15];
+    if (a[16]) d.now = a[16];
     if (a[11]) {
       d.play = { kind: a[11][0], eng: ENG[a[11][1]] || a[11][1] };
       if (a[11][4]) d.play.size = a[11][4];
@@ -118,9 +129,122 @@
     }
     return d;
   }
+  /* #w= and #v= (1.0.60): the same array as #y=, in a tighter packing.
+     #w= as the code has it, in 43 characters: three of them, the least
+     first, to sixteen bits (the app's qr.js, Q.pack). #v= in KEY's letters. */
+  /* The report's own packing (from 1.0.60): each bit guessed from the one to
+     five letters before it, the guesses weighed by how right they have been,
+     and only the surprise written down (an arithmetic coder). It starts out
+     having read SEED, the words a report is made of. Under half of
+     what the LZ of 1.0.52 made of the same report. Whole numbers throughout, so a phone counts
+     exactly as the set did. The app (qr.js) and the page (docs/h.html) have
+     the same lines, SEED included: a change to either needs a new
+     letter in the address. */
+  var SEED = '["1.0.60",["UE50RU7100",2019,"5.0","20260703.2",1135],"en","a",1,1776,1,"off",1793566905,[31,"provider",54,"large",75,"auto",56,true,64,true,28,false,"chFail","next"],"Sports 1 HD",["hls","t","v0 H264 1920x1080; a0 AACL eng 2ch 48k; a1 AC3 mpeg UNSUPPORTED"],[12,3.4,"guide",340,1.2],{"e":"m3u8","t":"m3u8/ts","K":1,"x":"2027-04-01","o":"1","m":48.3,"f":336,"h":120,"u":4,"c":[1187,1776],"l":[1776,1776],"g":2,"z":120,"n":"wifi","v":[12000,3400],"w":1,"T":"app","U":"1.0.60, newest","A":["YouTube","Netflix"],"L":130,"H":[[3,"c",141,130,6,120,336,"reading the guide"],[60,"x",4800,210],[600,"b",3600,190],[900,"t",300,90]],"G":[42,0,"read",[[0,41,24210],["HTTP 404",1,0]]],"I":[42,412000],"V":[["1.0.58",-1],["1.0.59",52],["1.0.60",21]],"Z":812,"d":410,"P":[[12,"channel HLS","PLAYER_ERROR_CONNECTION_FAILED"]],"S":"HTTP 502 text/html, 80 ms","r":["Cannot read property \'length\' of undefined at channels.js:1:22345 < app.js:1:3345"]},0,{"a":340,"u":140,"E":[0,8,2,9,1,7,3,5,1,2,"x4",12,"play channel HLS",1,"play channel MPEG-TS",2,1,"x2",4,"guide download, quietly",9,"screen settings",3,"player error: PLAYER_ERROR_",1,"stream server: HTTP 404",5,"opened again: dropped, try 1",6,"playlist 1776 channels",0,"guide 412000 programmes, from the cache"],"L":15,"P":[[20,1,"channel HLS",23,0,0,0,"","","avplay, v0 H264 1920x1080; a0 AACL eng 2ch 48k"],[51,2,"channel MPEG-TS",31,2,8,65,"frozen 10 s, reload 1 of 3","PLAYER_ERROR_CONNECTION_FAILED"],[82,1,"channel HLS (preview)",18]],"m":[120,340,121,338,120,336],"t":[4,16,420,11,17,390,26,15,380,29,18,360,90,14,350,300,"downloading the guide",340,410,19,336],"k":231,"N":1890,"v":"1.0.60","K":"c","b":9,"w":"main","f":1,"n":"wifi","p":["channel HLS","playing","1080p",100],"h":148,"H":500,"F":336,"l":130,"A":["YouTube"],"d":"saving the guide","r":[50,"unhandled: QuotaExceededError at cache.js:1:2210"],"R":2,"y":[80,"channel HLS","PLAYER_ERROR_CONNECTION_FAILED"],"s":[82,"HTTP 502 text/html, 80 ms"],"o":["default","org.volt.apps"]}]';
+  var SQ = [1, 2, 3, 6, 10, 16, 27, 45, 73, 120, 194, 310, 488, 747, 1101, 1546, 2047, 2549, 2994, 3348, 3607, 3785, 3901, 3975, 4022, 4050, 4068, 4079, 4085, 4089, 4092, 4093, 4094];
+  function squash(d) {
+    if (d > 2047) return 4095;
+    if (d < -2047) return 0;
+    var k = d & 127, i = (d >> 7) + 16;
+    return (SQ[i] * (128 - k) + SQ[i + 1] * k + 64) >> 7;
+  }
+  /* text: what to pack, giving six-bit numbers; or null and code, the
+     numbers, giving the text. */
+  function squeeze(text, code) {
+    var N = 6, MASK = 65535, i, j, pi = 0, st = [];
+    for (i = -2047; i <= 2047; i++) { var v = squash(i); for (j = pi; j <= v; j++) st[j] = i; pi = v + 1; }
+    for (; pi < 4096; pi++) st[pi] = 2047;
+    var p = [], n = [], w = [], ctx = [], at = [], x = [], c0 = 1, hist = [0, 0, 0, 0, 0], set = 0, pr = 2048;
+    for (i = 0; i < N; i++) {
+      p.push(new Uint16Array(MASK + 1)); n.push(new Uint8Array(MASK + 1)); ctx.push(0);
+      for (j = 0; j <= MASK; j++) p[i][j] = 32768;
+    }
+    for (i = 0; i < N; i++) { w.push([]); for (j = 0; j < N; j++) w[i].push(20000); }
+    function guess() {
+      var dot = 0;
+      set = 0;
+      for (var k = 0; k < N; k++) {
+        at[k] = (ctx[k] + c0 * 40503) & MASK;
+        if (n[k][at[k]]) set = k;
+        x[k] = st[p[k][at[k]] >> 4];
+      }
+      for (k = 0; k < N; k++) dot += w[set][k] * x[k];
+      pr = squash(Math.floor(dot / 65536));
+      if (pr < 1) pr = 1; else if (pr > 4094) pr = 4094;
+    }
+    function learn(bit) {
+      var err = ((bit << 12) - pr) * 4;
+      for (var k = 0; k < N; k++) {
+        w[set][k] += Math.floor((x[k] * err + 512) / 1024);
+        var a = at[k], c = n[k][a], q = p[k][a];
+        p[k][a] = q + Math.floor(((bit ? 65535 : 0) - q) * 2 / (2 * c + 3));
+        if (c < 30) n[k][a] = c + 1;
+      }
+      c0 = c0 * 2 + bit;
+      if (c0 < 256) return;
+      hist.unshift(c0 & 255); hist.pop();
+      c0 = 1;
+      var h = 0;
+      for (k = 1; k < N; k++) { h = (h * 773 + hist[k - 1] + 1) & 0xFFFFF; ctx[k] = (h * 211 + k * 7919) & MASK; }
+    }
+    function utf8(s) { return unescape(encodeURIComponent(s)); }
+    var seed = utf8(SEED), s, b;
+    for (i = 0; i < seed.length; i++) for (b = 7; b >= 0; b--) { guess(); learn(seed.charCodeAt(i) >> b & 1); }
+    var lo = 0, hi = 4294967295, out = [], bits = 0, have = 0, mid;
+    function cut() { return lo + Math.floor((hi - lo) / 4096) * pr + Math.floor((hi - lo) % 4096 * pr / 4096); }
+    if (text !== null) {
+      s = utf8(text) + '\0';
+      var give = function (byte) { bits = bits * 256 + byte; have += 8; while (have >= 6) { have -= 6; var d = Math.pow(2, have), q = Math.floor(bits / d); out.push(q); bits -= q * d; } };
+      for (i = 0; i < s.length; i++) for (b = 7; b >= 0; b--) {
+        guess(); mid = cut();
+        var bit = s.charCodeAt(i) >> b & 1;
+        if (bit) hi = mid; else lo = mid + 1;
+        learn(bit);
+        while (Math.floor(lo / 16777216) === Math.floor(hi / 16777216)) { give(Math.floor(hi / 16777216)); lo = lo % 16777216 * 256; hi = hi % 16777216 * 256 + 255; }
+      }
+      give(Math.floor(hi / 16777216)); give(0);
+      if (have) out.push(bits * Math.pow(2, 6 - have));
+      return out;
+    }
+    var pos = 0, val = 0, take = function () { while (have < 8) { bits = bits * 64 + (pos < code.length ? code[pos] : 0); pos++; have += 6; } have -= 8; var d = Math.pow(2, have), q = Math.floor(bits / d); bits -= q * d; return q; };
+    for (i = 0; i < 4; i++) val = val * 256 + take();
+    for (s = ''; pos < code.length + 8;) {
+      for (b = 0, j = 0; j < 8; j++) {
+        guess(); mid = cut();
+        var one = val <= mid ? 1 : 0;
+        if (one) hi = mid; else lo = mid + 1;
+        learn(one); b = b * 2 + one;
+        while (Math.floor(lo / 16777216) === Math.floor(hi / 16777216)) { lo = lo % 16777216 * 256; hi = hi % 16777216 * 256 + 255; val = val % 16777216 * 256 + take(); }
+      }
+      if (!b) return decodeURIComponent(escape(s));
+      s += String.fromCharCode(b);
+    }
+    return null;
+  }
+
+  var KEY43 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ$*+-./:';
+  function unpack43(s) {
+    var out = '', v = 0, n = 0;
+    for (var i = 0; i + 2 < s.length; i += 3) {
+      v = v * 65536 + KEY43.indexOf(s.charAt(i)) + 43 * KEY43.indexOf(s.charAt(i + 1)) + 1849 * KEY43.indexOf(s.charAt(i + 2));
+      n += 16;
+      while (n >= 6) { n -= 6; var p = Math.pow(2, n), x = Math.floor(v / p); v -= x * p; out += KEY.charAt(x); }
+    }
+    return out;
+  }
+  function unsqueeze(s) { return squeeze(null, s.split('').map(function (c) { return KEY.indexOf(c); })); }
   var m = /[#&]d=([A-Za-z0-9_-]+)/.exec(location.hash), mz = /[#&]z=([A-Za-z0-9+$-]+)/.exec(location.hash), d = null;
   var my = /[#&]y=([A-Za-z0-9+$-]+)/.exec(location.hash);
-  if (my) {
+  var mw = /[#&]w=([0-9A-Z$*+.\/:-]+)/.exec(location.hash), mv = /[#&]v=([A-Za-z0-9+$-]+)/.exec(location.hash);
+  if (mw) {
+    /* The address becomes a #v= one: shorter, and with nothing in it that a
+       chat takes for the end of a link. */
+    mv = [0, unpack43(mw[1])];
+    try { history.replaceState(null, '', '#v=' + mv[1]); } catch (e) {}
+  }
+  if (mv) {
+    try { d = expand(JSON.parse(unsqueeze(mv[1]))); } catch (e) { d = null; }
+  } else   if (my) {
     try { d = expand(JSON.parse(lzDecompress(my[1]))); } catch (e) { d = null; }
   } else if (mz) {
     try {
@@ -139,10 +263,11 @@
     $('out').innerHTML = '';
     var p = document.createElement('p');
     p.className = 'bad';
-    p.textContent = 'Nothing to show. Open this page by scanning the code in AquaPlay: Settings, Help, Share my settings.';
+    p.textContent = 'Nothing to show. Open this page by scanning the code in AquaPlay: Settings, About and help, Share my settings.';
     $('out').appendChild(p);
     return;
   }
+  var ago = function (m) { m = +m || 0; return m < 60 ? m + ' min' : m < 2880 ? Math.round(m / 60) + ' h' : Math.round(m / 1440) + ' days'; };
   var rows = [
     ['AquaPlay version', d.v],
     ['TV', d.dev],
@@ -201,9 +326,20 @@
         (ln.dbm ? ', signal ' + ln.dbm + ' dBm (' + (ln.dbm >= -60 ? 'good' : ln.dbm >= -70 ? 'fair' : 'weak') + ')' : '') +
         (ln.link ? ', link ' + ln.link + ' Mbit/s' : '')]);
     } else if (x.net) more.push(['Network', x.net]);
+    /* From 1.0.60: each guide address by number, how its last read went. */
+    if (x.gd) {
+      more.push(['Guide addresses', (x.gd[3] || []).map(function (g, i) {
+        return (i + 1) + (g[0] ? ' FAILED: ' + g[0] : g[2] ? ' read' : ' gave nothing') + ', ' + g[1] + ' s, ' + g[2] + ' KB';
+      }).join('; ') || 'none asked']);
+      more.push(['Guide last asked for', ago(x.gd[0]) + ' ago' + (x.gd[1] ? ', quietly' : '') + ': ' + x.gd[2]]);
+    }
+    if (x.gi) more.push(['Guide in use', x.gi[1] + ' programmes' + (x.gi[0] >= 0 ? ', read ' + ago(x.gi[0]) + ' ago' : '') + (x.gi[2] ? ', only a part of it' : '') + (x.gi[3] ? '; on screen: ' + x.gi[3] : '')]);
     if (x.gcov) more.push(['Guide covers', x.gcov[0] + ' of ' + x.gcov[1] + ' live channels now' + (x.guides ? ' (' + x.guides + ' own guide address' + (x.guides > 1 ? 'es' : '') + ')' : '')]);
     if (x.logos) more.push(['Channel logos', x.logos[0] + ' of ' + x.logos[1] + ' live channels have one']);
     if (x.free || x.heap) more.push(['Memory', (x.free ? x.free + ' MB free on the TV' : '') + (x.free && x.heap ? ', ' : '') + (x.heap ? 'app using ' + x.heap + ' MB' : '')]);
+    if (x.disk != null || x.kept) more.push(['Storage', [x.disk != null ? x.disk + ' MB free on the TV' : '', x.kept ? x.kept + ' KB in the page\'s own' : ''].filter(Boolean).join(', ')]);
+    if (x.rest) more.push(['IndexedDB', 'not used today: the app closed twice at start']);
+    if (x.had) more.push(['Versions on this TV', x.had.map(function (v) { return v[0] + (v[1] < 0 ? '' : ' since ' + ago(v[1] * 60) + ' before this'); }).join(', ')]);
     if (x.up != null) more.push(['App open for', x.up + ' min']);
     if (x.tz != null) more.push(['Time zone', 'UTC' + (x.tz >= 0 ? '+' : '-') + Math.floor(Math.abs(x.tz) / 60) + (Math.abs(x.tz) % 60 ? ':' + ('0' + Math.abs(x.tz) % 60).slice(-2) : '')]);
     if (x.viewers > 1 || x.simkl) more.push(['Viewers', (x.viewers || 1) + (x.simkl ? ', Simkl signed in' : '')]);
@@ -217,12 +353,11 @@
     if (x.doing) more.push(['Busy with', x.doing]);
     Array.prototype.splice.apply(rows, [rows.length - 1, 0].concat(more));
   }
-  var text = ['AquaPlay settings'];
+  var text = ['AquaPlay report'];
   /* What happened (from 1.0.52): how the last sessions ended, where a start
      got to, the memory, and the other apps in memory as AquaPlay opened. */
   var hx = (d.x && typeof d.x === 'object') ? d.x : {}, happened = [];
   var ENDED = { x: 'closed normally', b: 'closed in the background', c: 'crashed', e: "didn't finish starting", t: 'closed by the TV while on screen, no Exit pressed (short of memory, or the TV switched off)' };
-  var ago = function (m) { m = +m || 0; return m < 60 ? m + ' min' : m < 2880 ? Math.round(m / 60) + ' h' : Math.round(m / 1440) + ' days'; };
   var span = function (s) { s = +s || 0; return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); };
   (Array.isArray(hx.hist) ? hx.hist : []).forEach(function (h) {
     var step = typeof h[4] === 'number' ? (HELP_STEPS[h[4]] || 'step ' + h[4]) : (h[4] || '');
@@ -236,13 +371,68 @@
   /* What happened goes at the very end, closed (the owner, 2 Nov 2026: a
      viewer sees Things to check; whoever helps opens Details for support). */
   var supportDetails = null;
-  if (happened.length) {
-    var hd = document.createElement('details'), hs = document.createElement('summary'), hh = document.createElement('h3'), hl = document.createElement('ul');
+  /* The last crash report and this session (from 1.0.60; crash.js, pack), in
+     the words the TV shows them in: whoever helps reads them here. */
+  var KINDS = { c: 'Stopped without closing', e: "Didn't finish starting", t: 'Closed by the TV while on screen, no Exit pressed (short of memory, or the TV switched off)' };
+  var SCREENS = { main: 'browsing the channel list', series: 'in Series', vod: 'in Films', catalog: 'in the TV catalogue', replay: 'in Catch-up',
+                  settings: 'in Settings', multi: 'in Multi-view', setup: 'adding a playlist', numbers: 'changing channel numbers', send: 'sending to another TV' };
+  function by(list, n, one) { var out = []; for (var i = 0; i + n <= (list || []).length; i += n) out.push(one(list.slice(i, i + n))); return out; }
+  function word(e) { return typeof e === 'number' ? (HELP_EVENTS[e] || 'event ' + e) : e; }
+  function reportLines(o) {
+    var L = [], opened = d.at - (o.a || 0) * 1000, add = function (what, t) { if (t) L.push(what + ': ' + t); };
+    if (o.K) {
+      L.push(KINDS[o.K] + ': last seen ' + new Date(opened + (o.u || 0) * 1000).toLocaleString() + ', ' + span(o.u) + ' after it opened');
+      if (o.v && o.v !== d.v) add('It was AquaPlay', o.v);
+      if (o.b) add('Opened again', span(o.b) + ' later' + (o.b <= 10 ? ', so soon that the TV most likely restarted it by itself' : ''));
+      if (o.o) add('Launched by', (o.o[0] || '?') + (o.o[1] ? ', ' + o.o[1] : '') + (o.o[2] ? ', in the background' : ''));
+      if (o.x) add('Android says it ended', o.x[0] + (o.x[1] ? ' (' + o.x[1] + ')' : '') + (o.x[2] ? ', ' + o.x[2] + ' MB in use' : ''));
+      add('Doing', (o.f && o.w === 'main' ? 'watching full screen' : (SCREENS[o.w] || o.w || '?')) + (o.g ? ', a dialog open' : '') + (o.M ? ', multi-view of ' + o.M : '') + (o.c ? ', recording ' + o.c : ''));
+      add('At the end', o.d);
+      add('Playing', o.p ? o.p[0] + (o.p[2] ? ' ' + o.p[2] : '') + ', player ' + o.p[1] + ', for ' + span(o.p[3]) + (o.p[4] ? ', last error ' + o.p[4] : '') : 'nothing');
+    } else L.push('Open for ' + span(o.u));
+    if (o.P) {
+      L.push('Played, the last first (a channel is a number, never its name):');
+      o.P.slice().reverse().forEach(function (p) {
+        L.push('  ' + span(p[0]) + ' no. ' + p[1] + ', ' + p[2] + (p[7] ? ' (opened again: ' + p[7] + ')' : '') + (p[3] ? ', picture after ' + p[3] / 10 + ' s' : ', no picture') +
+          (p[4] ? ', buffered ' + p[4] + ' times, ' + (p[5] || 0) + ' s' : '') + (p[6] ? ', stood still ' + p[6] + ' s while said to play' : '') + (p[8] ? ', error ' + p[8] : '') + (p[9] ? ', ' + p[9] : ''));
+      });
+    }
+    add('Player errors', by(o.y, 3, function (e) { return span(e[0]) + ' ' + (e[1] || '?') + ': ' + e[2]; }).join('; '));
+    if (o.s) add("The stream's server answered", o.s[1] + ' at ' + span(o.s[0]));
+    if (o.q) add('The portal said', o.q[1] + ' at ' + span(o.q[0]));
+    add('Memory', [o.h ? 'app ' + o.h + ' MB of ' + (o.H || '?') : '', o.k ? 'peak ' + o.k + ' MB' : '', o.F ? 'TV free ' + o.F + ' MB' : '', o.l ? 'TV lowest ' + o.l + ' MB' : '', o.N ? o.N + ' elements' : ''].filter(Boolean).join(', '));
+    add('Every 10 s, the last at the end (app / TV free, MB)', by(o.m, 2, function (x) { return x[0] + (x[1] ? '/' + x[1] : ''); }).join(' '));
+    add('Steps', by(o.t, 3, function (x) { return word(x[1]) + ' ' + x[0] / 10 + ' s' + (x[2] ? ' ' + x[2] + ' MB' : ''); }).join(', '));
+    add('Other apps in memory as it opened', (o.A || []).join(', '));
+    add('Network', o.n);
+    if (o.R) add('Errors', o.R);
+    by(o.r, 2, function (e) { L.push('  ' + span(e[0]) + ' ' + e[1]); });
+    if (o.E) {
+      L.push('Events, the last first (time since it opened):');
+      var t = o.u || 0, E = o.E;
+      for (var i = 0; i + 1 < E.length; i += 2) {
+        t -= E[i];
+        L.push('  ' + span(t) + ' ' + word(E[i + 1]) + (/^x\d+$/.test(E[i + 2]) ? ' ' + E[i++ + 2] : ''));
+      }
+      if (o.L) L.push('  (' + o.L + ' earlier left out)');
+    }
+    return L;
+  }
+  var reports = [];
+  if (d.crash) reports.push(['Crash report', reportLines(d.crash)]);
+  if (d.now) reports.push(['This session', reportLines(d.now)]);
+  if (happened.length || reports.length) {
+    var hd = document.createElement('details'), hs = document.createElement('summary');
+    var under = function (title, el) { var hh = document.createElement('h3'); hh.textContent = title; hd.appendChild(hh); hd.appendChild(el); };
     hd.className = 'support';
     hs.textContent = 'Details for support';
-    hh.textContent = 'What happened';
-    happened.forEach(function (c) { var li = document.createElement('li'); li.textContent = c; if (/crashed|didn't finish|closed by the TV/.test(c)) li.className = 'bad'; hl.appendChild(li); });
-    hd.appendChild(hs); hd.appendChild(hh); hd.appendChild(hl);
+    hd.appendChild(hs);
+    reports.forEach(function (r) { var pre = document.createElement('pre'); pre.textContent = r[1].join('\n'); under(r[0], pre); });
+    if (happened.length) {
+      var hl = document.createElement('ul');
+      happened.forEach(function (c) { var li = document.createElement('li'); li.textContent = c; if (/crashed|didn't finish|closed by the TV/.test(c)) li.className = 'bad'; hl.appendChild(li); });
+      under('What happened', hl);
+    }
     supportDetails = hd;
   }
   /* Things to check (from 1.0.50): what the report itself points at, for
@@ -276,7 +466,11 @@
   if (xx.free && xx.free < 150) checks.push('The TV has little memory free (' + xx.free + ' MB): restarting the TV may help.');
   var heavy = (xx.apps || []).filter(function (a) { return /YouTube|Netflix|Prime Video|Disney\+|Max|DAZN|Twitch|Plex/.test(a); });
   if (heavy.length && (bad.length || (xx.low && xx.low < 80))) checks.push(heavy.join(' and ') + ' stayed in memory as AquaPlay opened, on a TV short of memory: restarting the TV, or opening AquaPlay first, may help.');
-  if (bad.length) checks.push('AquaPlay ' + ({ e: "didn't finish starting", t: 'was closed by the TV while on screen' }[bad[0][1]] || 'crashed') + ' ' + ago(bad[0][0]) + ' before this: the crash report (in Settings: Crash report), taken right after it happens, shows more.');
+  if (bad.length) checks.push('AquaPlay ' + ({ e: "didn't finish starting", t: 'was closed by the TV while on screen' }[bad[0][1]] || 'crashed') + ' ' + ago(bad[0][0]) + ' before this: ' + (d.crash ? 'its report is below, in Details for support.' : 'the crash report (in Settings: Crash report), taken right after it happens, shows more.'));
+  /* From 1.0.60. */
+  if (xx.disk != null && xx.disk < 60) checks.push('The TV has almost no storage left (' + xx.disk + ' MB): apps that write there close by themselves. Deleting an app on the TV helps.');
+  ((xx.gd || [])[3] || []).forEach(function (g, i) { if (g[0] || !g[2]) checks.push('Guide address ' + (i + 1) + ' ' + (g[0] ? 'could not be read (' + g[0] + ')' : 'gave nothing') + ': check it in Settings, Guide address and More guides.'); });
+  if (((d.now || {}).P || []).some(function (p) { return p[6] >= 10 && /HLS/.test(p[2]); }) && /Samsung/.test(d.dev)) checks.push('A picture stood still while the TV\'s player said it was playing: the other choice of HLS player may play the channel (Settings, Advanced).');
   if (checks.length) {
     var hc = document.createElement('h2'), ul = document.createElement('ul');
     hc.textContent = 'Things to check';
@@ -296,6 +490,10 @@
     text.push(r[0] + ': ' + td.textContent);
   });
   $('out').appendChild(table);
+  /* The settings by the names and words the TV shows them in (from 1.0.60;
+     before, the code's own). One not here keeps the code's name. */
+  var NAMES = {"textSize":"Text size","layout":"Channel screen layout","clock24":"Clock","groupsRail":"Groups bar","altRows":"Alternating row colours","logoFrom":"Channel logos from","chTags":"Country codes in names","startGroup":"Start on","sortBy":"Sort channels","favSort":"Sort favourites","groupSort":"Sort groups","randomChannel":"Random channel in the main menu","randomFrom":"Random channel picks from","hideNoGuide":"Hide channels with no guide","vodSortDefault":"Default sort","vodApart":"Keep films and series apart","posterSize":"Poster size","newBadge":"New badge on posters","resumeBack5":"Rewind 5 seconds on resume","upNext":"Up next","upNextCount":"Up next countdown","srcAuto":"Autoplay a source","linkHours24":"Keep playback links","filmDetails":"Open a film’s page first","tvdbMode":"Film and series info","geminiTranslate":"Translate descriptions","vodTogether":"Movies and Series in the menu","groupNums":"Numbers in groups","hideEmptyGroups":"Hide empty groups","epg":"Programme guide","epgUpdate":"Guide updates","guideSize":"Guide memory","descScroll":"Description scrolling","catchupHours":"Catch-up days","catchupEnd":"When catch-up ends","progPics":"Programme pictures","epgOffset":"Guide time offset","guideView":"Guide panel","pictureSize":"Picture size","maxQuality":"Preferred stream quality","playerEngine":"Player engine","skipIntros":"Skip intros","skipIntro":"Intro","skipRecap":"Recap","skipCredits":"End credits","skipPreview":"Next episode preview","skipSource":"Intro times from","subsMode":"Subtitles by themselves","osdSeconds":"Info bar duration","driftWarn":"Delay warning","mvLayout":"Multi-view","screensaver":"Screensaver","scheduleKey":"Catch-up guide in one press","trackKeys":"Subtitle and audio buttons","okTwice":"Menu on a TV remote","besideRight":"Right from the list","backToFull":"Back goes to full screen","updateCheck":"New versions","streamFormat":"Stream format","hlsPlayer":"HLS player","bufferSize":"Buffer","freezeReload":"Reload a frozen channel","chFail":"When a channel fails","hlsEngine":"HLS engine","showLogos":"Channel logos","progDesc":"Programme descriptions","descSize":"Programme descriptions, size","descTwoLines":"Three lines of description","descKeep":"Stored descriptions","guideRows":"Guide rows under the picture","listNumbers":"Show channel numbers","osdNumber":"Channel number in full screen","posters":"Posters","posterQuality":"Posters, quality","subLang":"Preferred subtitle language","epgHours":"Guide, hours ahead","startupPlayLast":"Resume last channel","startupFullscreen":"Resume last channel, full screen","dateFormat":"Date format","subSize":"Subtitle size, per cent","subColor":"Subtitle colour","subBack":"Subtitle background","subPos":"Subtitle position","subOpacity":"Subtitle background, opacity","subBold":"Subtitles in bold","fsClock":"Clock while watching","fsClockPos":"Clock while watching, corner","guideCustom":"Guide memory, programmes for each channel","autoReconnect":"Reconnect when a stream drops, live TV","autoReconnectVod":"Reconnect when a stream drops, films and episodes","theme":"Theme","customTheme":"Custom theme","colourOld":"Coloured buttons as they were before 1.0.51","lang":"Language","arrowZap":"Up and down in full screen","lrPages":"Left and right on the list, pages","lrHoldGroups":"Left and right on the list, groups","chPages":"CH+ and CH- on the list, pages","chReverse":"CH+ and CH- on the list, the other way round","chFull":"CH+ and CH- in full screen","upArrow":"Up in full screen","audioBoost":"Audio boost, dB","keys":"Buttons given a job","dpad":"D-pad in full screen","homeScreen":"Home screen","homeLast":"Home screen, last open","homeSplit":"Home screen, Movies and Series apart","parental":"Parental lock","introScope":"Intro times kept for","streamCc":"Captions in the stream (CC)","mvShape2":"Multi-view, two pictures","mvShape3":"Multi-view, three pictures"};
+  var VALUES = {"textSize":{"small":"Small","normal":"Normal","large":"Large","xlarge":"Extra large"},"layout":{"classic":"Classic","beside":"Schedule beside the list","grid":"Guide grid"},"clock24":{"true":"24-hour","false":"12-hour"},"logoFrom":{"off":"Off","playlist":"From the playlist","guide":"From the guide"},"chTags":{"show":"Show","hide":"Hide"},"sortBy":{"provider":"Provider order","number":"Channel number","name":"A to Z"},"groupSort":{"provider":"Provider order","az":"A to Z","za":"Z to A","count":"Most channels first"},"randomFrom":{"groups":"Groups","fav":"Favourites","allfav":"All favourites"},"vodSortDefault":{"as":"As it comes","added":"Added","az":"A to Z","year":"Year","rating":"Rating"},"posterSize":{"small":"Small","normal":"Normal","large":"Large","largest":"Largest"},"upNext":{"off":"Off","button":"Button","credits":"At the credits","end":"At the end"},"upNextCount":{"5":"5 s","8":"8 s","15":"15 s"},"srcAuto":{"ask":"Always ask","same":"Same release","first":"Same release, else the first"},"linkHours24":{"0":"Off","1":"1 hour","6":"6 hours","12":"12 hours","24":"24 hours"},"tvdbMode":{"fill":"Fill missing","prefer":"Prefer TheTVDB","off":"Off"},"vodTogether":{"false":"A row each","true":"One row"},"groupNums":{"playlist":"From the playlist","one":"From 1 in each group"},"epgUpdate":{"auto":"Automatic","12h":"Every 12 hours","day":"Once a day","3d":"Every 3 days","manual":"Manual only"},"guideSize":{"normal":"Normal","large":"Large","largest":"Largest","custom":"Custom"},"descScroll":{"off":"Off","slow":"Slow","normal":"Normal","fast":"Fast"},"catchupHours":{"48":"2 days","72":"3 days","120":"5 days","168":"7 days","240":"10 days","336":"14 days"},"catchupEnd":{"keep":"Keep watching","back":"Go back","manual":"Manual choice"},"playerEngine":{"auto":"Auto","exo":"ExoPlayer","nova":"Nova"},"skipIntro":{"off":"Off","button":"Button","auto":"Automatic"},"skipRecap":{"off":"Off","button":"Button","auto":"Automatic"},"skipCredits":{"off":"Off","button":"Button","auto":"Automatic"},"skipPreview":{"play":"Play it","button":"Button","auto":"Skip it"},"skipSource":{"tidb":"TheIntroDB first","idb":"IntroDB.app first","only":"TheIntroDB only"},"subsMode":{"off":"Off","film":"From the video","online":"From the video, else online"},"osdSeconds":{"0":"Always","3":"3s","5":"5s","8":"8s"},"driftWarn":{"0":"Off","10":"10s","20":"20s","30":"30s","60":"60s"},"mvLayout":{"2":"Two at once","3":"Three at once","4":"Four at once"},"scheduleKey":{"":"Off","guide":"Guide","red":"Red","green":"Green","yellow":"Yellow","blue":"Blue","okHold":"Hold OK, on the list"},"trackKeys":{"next":"Next track","menu":"Open the menu"},"okTwice":{"off":"Off","twice":"Press OK twice quickly"},"besideRight":{"menu":"Channel menu","schedule":"Schedule, then the menu"},"updateCheck":{"true":"Update automatically","say":"Only say so","false":"Off"},"streamFormat":{"auto":"Auto","m3u8":"HLS (m3u8)","ts":"MPEG-TS (ts)"},"hlsPlayer":{"auto":"Auto","avplay":"Samsung player","web":"Web player"},"bufferSize":{"auto":"Auto","small":"Small","large":"Large"},"freezeReload":{"0":"Off","10":"10s","20":"20s","30":"30s"},"chFail":{"backup":"Its backups, then stop","next":"Its backups, then the next channel","stay":"Stay on the channel"},"arrowZap":{"true":"Change channel","false":"Do nothing"},"fsClockPos":{"tr":"Top right","tl":"Top left","br":"Bottom right","bl":"Bottom left"},"homeScreen":{"true":"Shown","false":"Not shown"},"introScope":{"season":"The season","series":"The series"},"maxQuality":{"0":"Best","480":"480p","720":"720p","1080":"1080p","auto":"Automatic","-1":"Lowest"}};
   var keys = Object.keys(d.s || {});
   var h = document.createElement('h2');
   h.textContent = keys.length ? 'Settings changed from the defaults' : 'Every setting is as it came';
@@ -305,6 +503,9 @@
     var t2 = document.createElement('table');
     keys.sort().forEach(function (k) {
       var v = d.s[k], shown = typeof v === 'object' ? JSON.stringify(v) : String(v);
+      if (VALUES[k] && VALUES[k][shown]) shown = VALUES[k][shown];
+      else if (typeof v === 'boolean') shown = v ? 'On' : 'Off';
+      k = NAMES[k] || k;
       var tr = document.createElement('tr'), th = document.createElement('th'), td = document.createElement('td');
       th.textContent = k; td.textContent = shown;
       tr.appendChild(th); tr.appendChild(td); t2.appendChild(tr);
@@ -314,24 +515,27 @@
   }
   if (supportDetails) {
     $('out').appendChild(supportDetails);
-    text.push('', 'Details for support, what happened:');
+    reports.forEach(function (r) { text = text.concat('', r[0] + ':', r[1]); });
+    if (happened.length) text.push('', 'What happened:');
     happened.forEach(function (c) { text.push('- ' + c); });
   }
   var all = text.join('\n');
-  $('copy').hidden = false;
-  $('copy').onclick = function () {
+  ['link', 'discord', 'where', 'copy'].forEach(function (id) { $(id).hidden = false; });
+  $('link').onclick = function () { copy(location.href); };
+  $('copy').onclick = function () { copy(all); };
+  function copy(what) {
     var done = function () { $('msg').textContent = 'Copied. Paste it where you are asking for help.'; };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(all).then(done, function () { fallback(); });
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(what).then(done, function () { fallback(); });
     else fallback();
     function fallback() {
-      var ta = document.createElement('textarea'); ta.value = all; document.body.appendChild(ta); ta.select();
+      var ta = document.createElement('textarea'); ta.value = what; document.body.appendChild(ta); ta.select();
       try { document.execCommand('copy'); done(); } catch (e) { $('msg').textContent = 'Could not copy. Take a screenshot instead.'; }
       document.body.removeChild(ta);
     }
-  };
+  }
   if (navigator.share) {
     $('share').hidden = false;
-    $('share').onclick = function () { navigator.share({ title: 'AquaPlay settings', text: all }).catch(function () {}); };
+    $('share').onclick = function () { navigator.share({ title: 'AquaPlay report', url: location.href }).catch(function () {}); };
   }
 })();
 </script>
