@@ -35,8 +35,8 @@
 <body>
 <main>
   <h1>AquaPlay report</h1>
-  <p class="note" id="note">Shared from an AquaPlay TV (Settings, About and help, Share my settings). Everything here is in this page's
-    own link: nothing was sent to a server, and it holds no playlist address, username, password or PIN.</p>
+  <p class="note" id="note">Shared from an AquaPlay TV (Settings, About and help, Share my settings). It holds no
+    playlist address, username, password or PIN. The short link keeps the report on AquaPlay's server for a year, locked: only someone with the link can read it.</p>
   <div id="out"></div>
   <button type="button" id="link" hidden>Copy the link</button>
   <a class="button" id="discord" href="https://discord.gg/5A5mDrwK8w" target="_blank" rel="noopener" hidden>Report on Discord</a>
@@ -233,14 +233,85 @@
     return out;
   }
   function unsqueeze(s) { return squeeze(null, s.split('').map(function (c) { return KEY.indexOf(c); })); }
-  var m = /[#&]d=([A-Za-z0-9_-]+)/.exec(location.hash), mz = /[#&]z=([A-Za-z0-9+$-]+)/.exec(location.hash), d = null;
-  var my = /[#&]y=([A-Za-z0-9+$-]+)/.exec(location.hash);
-  var mw = /[#&]w=([0-9A-Z$*+.\/:-]+)/.exec(location.hash), mv = /[#&]v=([A-Za-z0-9+$-]+)/.exec(location.hash);
+  /* ---- a short link: # and sixteen characters (29 Dec 2026) ----
+     The report is on AquaPlay's own server (server/src/report.js), locked. The
+     id it is under and the key are both made from the sixteen, which no server
+     is sent. settings.js, S.shortLink, makes them the same way. */
+  var REPORTS = 'https://aquaplay.aquaplay-licence.workers.dev/report/', SHORT = 'https://aquaplay.live/h#';
+  function bytes(s) { s = unescape(encodeURIComponent(s)); var b = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; }
+  function b64u(b) { var s = ''; for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function sha(s) { return crypto.subtle.digest('SHA-256', bytes(s)); }
+  function keyOf(code, use) { return sha('aquaplay-report-key:' + code).then(function (h) { return crypto.subtle.importKey('raw', h, { name: 'AES-GCM' }, false, [use]); }); }
+  function ask(method, code, body) {
+    return sha('aquaplay-report-id:' + code).then(function (h) {
+      return new Promise(function (yes, no) {
+        var x = new XMLHttpRequest();
+        x.open(method, REPORTS + b64u(new Uint8Array(h)), true);
+        x.timeout = 10000;
+        x.onload = function () { if (x.status === 200) yes(x.responseText); else no(x.status); };
+        x.onerror = x.ontimeout = function () { no(0); };
+        x.send(body);
+      });
+    });
+  }
+  function opened(code) {
+    return ask('GET', code).then(function (t) {
+      var s = atob(JSON.parse(t).blob.replace(/-/g, '+').replace(/_/g, '/')), b = new Uint8Array(s.length);
+      for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
+      return keyOf(code, 'decrypt').then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, k, b.subarray(12)); });
+    }).then(function (p) {
+      p = new Uint8Array(p);
+      for (var s = '', i = 0; i < p.length; i++) s += String.fromCharCode(p[i]);
+      return decodeURIComponent(escape(s));
+    });
+  }
+  function shorten(text) {
+    var ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789', code = '';
+    while (code.length < 16) { var n = crypto.getRandomValues(new Uint8Array(1))[0]; if (n < 248) code += ABC.charAt(n % 62); }
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    return keyOf(code, 'encrypt').then(function (k) { return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, k, bytes(text)); }).then(function (e) {
+      e = new Uint8Array(e);
+      var all = new Uint8Array(12 + e.length);
+      all.set(iv); all.set(e, 12);
+      return ask('POST', code, b64u(all));
+    }).then(function () { return code; });
+  }
+  function nothing(why) {
+    $('out').innerHTML = '';
+    var p = document.createElement('p');
+    p.className = 'bad';
+    p.textContent = why;
+    $('out').appendChild(p);
+  }
+  var code = (/^#([A-Za-z0-9]{16})$/.exec(location.hash) || [])[1];
+  if (code) {
+    $('out').textContent = 'Opening the report…';
+    var got = window.crypto && crypto.subtle ? opened(code) : Promise.reject(-1);
+    got.then(function (t) { $('out').innerHTML = ''; show('#' + t, SHORT + code); }, function (why) {
+      nothing(why === 404 ? 'This report is not here. A short link opens for a year; ask for a new one.' :
+        why === 0 || why === 429 || why >= 500 ? 'AquaPlay\'s server could not be reached. Check the connection and open the link again.' :
+        why === -1 ? 'This browser cannot open the report. Try another one.' : 'This report could not be opened. Check that the link is whole.');
+    });
+  } else show(location.hash, '');
+
+  /* hash: the report, as a long link has it after its #. short: the short
+     link it came by, or ''. */
+  function show(hash, short) {
+  var m = /[#&]d=([A-Za-z0-9_-]+)/.exec(hash), mz = /[#&]z=([A-Za-z0-9+$-]+)/.exec(hash), d = null;
+  var my = /[#&]y=([A-Za-z0-9+$-]+)/.exec(hash);
+  var mw = /[#&]w=([0-9A-Z$*+.\/:-]+)/.exec(hash), mv = /[#&]v=([A-Za-z0-9+$-]+)/.exec(hash);
+  if (/^#j=/.test(hash)) {
+    /* Whole, from a TV that kept it itself (settings.js, S.helpWhole): only
+       ever behind a short link. */
+    mw = mv = my = mz = m = null;
+    try { d = expand(JSON.parse(hash.slice(3))); } catch (e) { d = null; }
+  }
   if (mw) {
     /* The address becomes a #v= one: shorter, and with nothing in it that a
        chat takes for the end of a link. */
     mv = [0, unpack43(mw[1])];
-    try { history.replaceState(null, '', '#v=' + mv[1]); } catch (e) {}
+    hash = '#v=' + mv[1];
+    if (!short) try { history.replaceState(null, '', hash); } catch (e) {}
   }
   if (mv) {
     try { d = expand(JSON.parse(unsqueeze(mv[1]))); } catch (e) { d = null; }
@@ -260,11 +331,7 @@
     } catch (e) { d = null; }
   }
   if (!d || typeof d !== 'object') {
-    $('out').innerHTML = '';
-    var p = document.createElement('p');
-    p.className = 'bad';
-    p.textContent = 'Nothing to show. Open this page by scanning the code in AquaPlay: Settings, About and help, Share my settings.';
-    $('out').appendChild(p);
+    nothing('Nothing to show. Open this page by scanning the code in AquaPlay: Settings, About and help, Share my settings.');
     return;
   }
   var ago = function (m) { m = +m || 0; return m < 60 ? m + ' min' : m < 2880 ? Math.round(m / 60) + ' h' : Math.round(m / 1440) + ' days'; };
@@ -521,10 +588,35 @@
   }
   var all = text.join('\n');
   ['link', 'discord', 'where', 'copy'].forEach(function (id) { $(id).hidden = false; });
-  $('link').onclick = function () { copy(location.href); };
+  /* The short link is made when it is first asked for, not before: until then
+     nothing leaves the phone. Without our server it is the long one. */
+  var making = null, LONG = 'Copied the long link: a short one could not be made just now. It works the same.';
+  function link() {
+    if (short) return Promise.resolve(short);
+    if (!(window.crypto && crypto.subtle)) return Promise.resolve(location.href);
+    return making || (making = shorten(hash.slice(1)).then(function (c) {
+      short = SHORT + c;
+      try { history.replaceState(null, '', '#' + c); } catch (e) {}
+      return short;
+    }, function () { making = null; return location.href; }));
+  }
+  $('link').onclick = function () {
+    if (short) { copy(short); return; }
+    $('msg').textContent = 'Making a short link…';
+    var l = link(), then = function () { l.then(function (t) { copy(t, short ? '' : LONG); }); };
+    /* Given to the clipboard as a promise, inside the press: Safari copies
+       nothing that comes after it. */
+    if (navigator.clipboard && navigator.clipboard.write && window.ClipboardItem) {
+      try {
+        navigator.clipboard.write([new ClipboardItem({ 'text/plain': l.then(function (t) { return new Blob([t], { type: 'text/plain' }); }) })])
+          .then(function () { $('msg').textContent = short ? COPIED : LONG; }, then);
+      } catch (e) { then(); }
+    } else then();
+  };
   $('copy').onclick = function () { copy(all); };
-  function copy(what) {
-    var done = function () { $('msg').textContent = 'Copied. Paste it where you are asking for help.'; };
+  var COPIED = 'Copied. Paste it where you are asking for help.';
+  function copy(what, said) {
+    var done = function () { $('msg').textContent = said || COPIED; };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(what).then(done, function () { fallback(); });
     else fallback();
     function fallback() {
@@ -535,7 +627,17 @@
   }
   if (navigator.share) {
     $('share').hidden = false;
-    $('share').onclick = function () { navigator.share({ title: 'AquaPlay report', url: location.href }).catch(function () {}); };
+    $('share').onclick = function () {
+      if (!short) $('msg').textContent = 'Making a short link…';
+      link().then(function (t) {
+        $('msg').textContent = '';
+        navigator.share({ title: 'AquaPlay report', url: t }).catch(function (e) {
+          /* The press ran out while the link was made (Safari): it is there for the next. */
+          if (e && e.name === 'NotAllowedError') $('msg').textContent = 'The link is ready. Press Share again.';
+        });
+      });
+    };
+  }
   }
 })();
 </script>
